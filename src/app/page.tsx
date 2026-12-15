@@ -132,7 +132,7 @@ export default function Home() {
             <div className="w-8 h-8 bg-blue-600 rounded flex items-center justify-center text-white font-bold">A</div>
             <span className="text-xl font-bold text-white tracking-tight">AcademiaPro</span>
           </div>
-          <p className="text-sm text-center">© {new Date().getFullYear()} AcademiaPro. Built for Nigerian Students.</p>
+          <p className="text-sm text-center">© 2025 AcademiaPro. Built for Nigerian Students.</p>
           <div className="flex gap-4 text-sm">
             <a href="#" className="hover:text-white transition">Privacy Policy</a>
             <a href="#" className="hover:text-white transition">Terms of Service</a>
