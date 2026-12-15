@@ -114,15 +114,18 @@ export async function POST(req: Request) {
     });
 
     const buffer = await docx.Packer.toBuffer(doc);
-    const filename = `${project.course_name.replace(/\s+/g, '_')}_${project.registration_number}.docx`;
+const filename = `${project.course_name.replace(/\s+/g, '_')}_${project.registration_number}.docx`;
 
-    return new NextResponse(buffer, {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'Content-Disposition': `attachment; filename="${filename}"`,
-      },
-    });
+// Convert Node.js Buffer to Uint8Array to satisfy TypeScript's BodyInit type
+const uint8Array = new Uint8Array(buffer);
+
+return new Response(uint8Array, {
+  status: 200,
+  headers: {
+    'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'Content-Disposition': `attachment; filename="${filename}"`,
+  },
+});
 
   } catch (error: any) {
     console.error("DOCX Generation Error:", error);
