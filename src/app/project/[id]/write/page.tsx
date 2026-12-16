@@ -46,11 +46,13 @@ export default function WritingWorkspace() {
     await fetch(`/api/projects/${projectId}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sectionKey: activeSection.section_key, content })
+      body: JSON.stringify({ sectionKey: activeSection.section_key, content }),
     });
-    setSections(sections.map(s => 
-      s.section_key === activeSection.section_key ? { ...s, student_content: content } : s
-    ));
+    setSections(
+      sections.map((s) =>
+        s.section_key === activeSection.section_key ? { ...s, student_content: content } : s
+      )
+    );
     setSaving(false);
     alert('Saved successfully!');
   };
@@ -65,15 +67,16 @@ export default function WritingWorkspace() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sectionTitle: activeSection.section_key,
-          prompt: "Write your content for this section below.",
+          prompt: 'Write your content for this section below.',
           studentContent: content,
-          studentMessage: aiMessage
-        })
+          studentMessage: aiMessage,
+          projectId,
+        }),
       });
       const data = await res.json();
-      setAiReply(data.reply || data.error || "Error getting response.");
+      setAiReply(data.reply || data.error || 'Error getting response.');
     } catch (err) {
-      setAiReply("Failed to connect to AI.");
+      setAiReply('Failed to connect to AI.');
     }
     setAiLoading(false);
     setAiMessage('');
@@ -91,7 +94,7 @@ export default function WritingWorkspace() {
         body: JSON.stringify({ projectId }),
       });
       if (!res.ok) throw new Error('Download failed');
-      
+
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -103,7 +106,7 @@ export default function WritingWorkspace() {
     } catch (error) {
       alert(`Error generating ${format.toUpperCase()}`);
     }
-    
+
     if (format === 'docx') setDownloading(false);
     else setDownloadingPdf(false);
   };
@@ -124,24 +127,30 @@ export default function WritingWorkspace() {
           <p className="text-sm text-gray-500">Topic: {project?.question_text}</p>
         </div>
         <div className="flex flex-wrap gap-3 items-center">
-          <button 
-            onClick={() => handleDownload('pdf')} 
+          <button
+            onClick={() => handleDownload('pdf')}
             disabled={downloadingPdf}
             className="bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-100 disabled:bg-gray-100 transition"
           >
             {downloadingPdf ? '...' : '📄 PDF'}
           </button>
-          <button 
-            onClick={() => handleDownload('docx')} 
+          <button
+            onClick={() => handleDownload('docx')}
             disabled={downloading}
             className="bg-green-50 text-green-700 border border-green-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-100 disabled:bg-gray-100 transition"
           >
             {downloading ? '...' : '📝 DOCX'}
           </button>
-          <button onClick={() => router.push('/dashboard')} className="text-sm text-gray-500 hover:text-gray-800 font-medium ml-2">
+          <button
+            onClick={() => router.push('/dashboard')}
+            className="text-sm text-gray-500 hover:text-gray-800 font-medium ml-2"
+          >
             ← Dashboard
           </button>
-          <button onClick={handleLogout} className="text-sm text-red-500 hover:text-red-700 font-medium ml-2 border-l pl-4 border-gray-300">
+          <button
+            onClick={handleLogout}
+            className="text-sm text-red-500 hover:text-red-700 font-medium ml-2 border-l pl-4 border-gray-300"
+          >
             Sign Out
           </button>
         </div>
@@ -155,12 +164,20 @@ export default function WritingWorkspace() {
             <ul className="space-y-1">
               {sections.map((section) => (
                 <li key={section.id}>
-                  <button 
+                  <button
                     onClick={() => handleSectionClick(section)}
-                    className={`w-full text-left px-4 py-3 rounded-lg text-sm transition-colors ${activeSection?.id === section.id ? 'bg-blue-50 text-blue-700 font-bold border-l-4 border-blue-600' : 'text-gray-600 hover:bg-gray-50'}`}
+                    className={`w-full text-left px-4 py-3 rounded-lg text-sm transition-colors ${
+                      activeSection?.id === section.id
+                        ? 'bg-blue-50 text-blue-700 font-bold border-l-4 border-blue-600'
+                        : 'text-gray-600 hover:bg-gray-50'
+                    }`}
                   >
                     <div className="flex justify-between items-center">
-                      <span>{section.section_key.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}</span>
+                      <span>
+                        {section.section_key
+                          .replace(/_/g, ' ')
+                          .replace(/\b\w/g, (c: string) => c.toUpperCase())}
+                      </span>
                       {section.student_content && <span className="text-green-500">✓</span>}
                     </div>
                   </button>
@@ -178,7 +195,7 @@ export default function WritingWorkspace() {
                 <h2 className="text-3xl font-bold text-gray-800 capitalize">
                   {activeSection.section_key.replace(/_/g, ' ')}
                 </h2>
-                <button 
+                <button
                   onClick={handleSave}
                   disabled={saving}
                   className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 shadow-sm transition font-medium"
@@ -186,27 +203,29 @@ export default function WritingWorkspace() {
                   {saving ? 'Saving...' : 'Save Section'}
                 </button>
               </div>
-              
+
               {/* AI Guidance Box */}
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 text-gray-700 p-6 rounded-xl mb-6 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
                   <span className="text-2xl">🤖</span>
                   <div>
-                    <h3 className="font-bold text-blue-900">AI Writing Coach</h3>
-                    <p className="text-xs text-blue-700">I won't write it for you, but I'll help you think.</p>
+                    <h3 className="font-bold text-blue-900">AI Writing Assistant</h3>
+                    <p className="text-xs text-blue-700">
+                      Ask a question and get a professional academic answer for this section.
+                    </p>
                   </div>
                 </div>
-                
+
                 <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    placeholder="Ask for guidance (e.g., 'How do I start?')" 
+                  <input
+                    type="text"
+                    placeholder="Ask for guidance (e.g., 'What is Computer?')"
                     className="flex-1 p-3 border border-blue-200 rounded-lg text-black shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     value={aiMessage}
                     onChange={(e) => setAiMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAskAI()}
                   />
-                  <button 
+                  <button
                     onClick={handleAskAI}
                     disabled={aiLoading}
                     className="bg-indigo-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 disabled:bg-gray-400 shadow-sm transition"
@@ -218,6 +237,14 @@ export default function WritingWorkspace() {
                 {aiReply && (
                   <div className="mt-4 p-4 bg-white border border-blue-100 rounded-lg shadow-sm text-gray-800 whitespace-pre-wrap text-sm leading-relaxed">
                     {aiReply}
+                    <div className="mt-3 flex justify-end">
+                      <button
+                        onClick={() => setContent((prev) => (prev ? `${prev}\n\n${aiReply}` : aiReply))}
+                        className="text-xs bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700"
+                      >
+                        Copy to Writing Box
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
