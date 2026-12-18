@@ -131,7 +131,8 @@ export async function POST(req: Request) {
       const progressData = await progressRes.json();
 
       // Quetext returns progress as a number from 0 to 1
-      const progress = progressData?.data?.progress ?? 0;
+            // Quetext returns an array with a capitalized "Progress" field
+      const progress = progressData?.data?.[0]?.Progress ?? 0;
 
       if (progress >= 1) {
         // Report is complete, fetch the full results
