@@ -2,29 +2,51 @@ import { NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
-import mammoth from 'mammoth';
-import { PDFParse } from 'pdf-parse';
 
-export const maxDuration = 120;
+// Required by pdf-parse v2 for serverless environments (Vercel)
+import 'pdf-parse/worker';
+
+export const maxDuration = 120; // 2 minutes max
 
 async function extractTextFromFile(file: File): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const name = file.name.toLowerCase();
 
+  // 1. Plain text — always safe, no native modules
   if (name.endsWith('.txt')) {
     return buffer.toString('utf-8');
   }
 
+  // 2. DOCX — uses mammoth (pure JS, works on Vercel)
   if (name.endsWith('.docx')) {
+    const mammoth = (await import('mammoth')).default;
     const result = await mammoth.extractRawText({ buffer });
     return result.value;
   }
 
+  // 3. PDF — lazy-loaded so it only runs when a PDF is uploaded
   if (name.endsWith('.pdf')) {
-    const parser = new PDFParse({ data: new Uint8Array(buffer) });
-    const result = await parser.getText();
-    await parser.destroy();
-    return result.text;
+    try {
+      const { PDFParse } = await import('pdf-parse');
+      const parser = new PDFParse({ data: new Uint8Array(buffer) });
+      const result = await parser.getText();
+      await parser.destroy();
+      return result.text;
+    } catch (pdfErr: any) {
+      console.error('PDF parse error on server:', pdfErr);
+      // Fallback: crude text extraction so the request doesn't hang/crash
+      const raw = buffer.toString('latin1');
+      const extracted = raw
+        .replace(/[^\x20-\x7E\n\r\t]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (extracted.split(/\s+/).length >= 20) {
+        return extracted;
+      }
+      throw new Error(
+        'Could not read this PDF on the server. Please upload a .docx or .txt file instead, or copy and paste the text.'
+      );
+    }
   }
 
   throw new Error('Unsupported file type. Please upload .docx, .pdf, or .txt');
@@ -47,7 +69,7 @@ export async function POST(req: Request) {
 
     if (file && file.size > 0) {
       text = await extractTextFromFile(file);
-    } else if (pastedText) {
+    } else if (pastedText && pastedText.trim().length > 0) {
       text = pastedText;
     } else {
       return NextResponse.json({ error: 'Please upload a file or paste text' }, { status: 400 });
@@ -86,7 +108,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Plagiarism service not configured' }, { status: 500 });
     }
 
-    // Step 1: Submit report to Quetext (correct base URL with www)
+    // Step 1: Submit report to Quetext
     const submitRes = await fetch('https://www.quetext.com/api/v2/report', {
       method: 'POST',
       headers: {
@@ -111,14 +133,13 @@ export async function POST(req: Request) {
       );
     }
 
-    const reportId = submitData?.data?.id;
+    const reportId = submitData?.data?.id || submitData?.id;
 
     if (!reportId) {
       return NextResponse.json({ error: 'Invalid response from plagiarism service' }, { status: 500 });
     }
 
     // Step 2: Poll until progress reaches 1.0
-    // Official response: { "status": true, "data": { "progress": 0.75 } }
     let reportData = null;
     let attempts = 0;
     const maxAttempts = 40; // 40 × 2.5s = 100 seconds
@@ -131,11 +152,10 @@ export async function POST(req: Request) {
       });
       const progressData = await progressRes.json();
 
-      // Correct field: data.progress (lowercase, NOT array, NOT Progress)
+      // Quetext returns: { status: true, data: { progress: 0.75 } }
       const progress = progressData?.data?.progress ?? 0;
 
       if (progress >= 1) {
-        // Report is complete, fetch full results
         const resultRes = await fetch(`https://www.quetext.com/api/v2/report/${reportId}`, {
           headers: { 'X-API-Key': apiKey },
         });
