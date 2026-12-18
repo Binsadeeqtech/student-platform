@@ -5,7 +5,7 @@ import { verifyToken } from '@/lib/auth';
 import mammoth from 'mammoth';
 import { PDFParse } from 'pdf-parse';
 
-export const maxDuration = 120; // 2 minutes max (Hobby plan allows up to 300s)
+export const maxDuration = 120;
 
 async function extractTextFromFile(file: File): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
     }
 
     // Step 1: Submit report to Quetext
-    const submitRes = await fetch('https://api.quetext.com/api/v2/report', {
+    const submitRes = await fetch('https://www.quetext.com/api/v2/report', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -111,32 +111,32 @@ export async function POST(req: Request) {
       );
     }
 
-    const reportId = submitData?.data?.id || submitData?.id;
+    const reportId = submitData?.data?.id;
 
     if (!reportId) {
       return NextResponse.json({ error: 'Invalid response from plagiarism service' }, { status: 500 });
     }
 
-    // Step 2: Poll until progress reaches 1.0 (completed)
+    // Step 2: Poll until progress reaches 1.0 (100%)
+    // Quetext returns: { status: true, data: [ { Progress: 0.75, id: "..." } ] }
     let reportData = null;
     let attempts = 0;
-    const maxAttempts = 40; // 40 attempts × 2.5s = 100 seconds max (within 120s maxDuration)
+    const maxAttempts = 40; // 40 × 2.5s = 100 seconds
 
     while (attempts < maxAttempts) {
-      await new Promise((resolve) => setTimeout(resolve, 2500)); // Poll every 2.5 seconds
+      await new Promise((resolve) => setTimeout(resolve, 2500));
 
-      const progressRes = await fetch(`https://api.quetext.com/api/v2/report-progress/${reportId}`, {
+      const progressRes = await fetch(`https://www.quetext.com/api/v2/report-progress/${reportId}`, {
         headers: { 'x-api-key': apiKey },
       });
       const progressData = await progressRes.json();
 
-      // Quetext returns progress as a number from 0 to 1
-            // Quetext returns an array with a capitalized "Progress" field
+      // Quetext returns data as an ARRAY with capitalized "Progress"
       const progress = progressData?.data?.[0]?.Progress ?? 0;
 
       if (progress >= 1) {
-        // Report is complete, fetch the full results
-        const resultRes = await fetch(`https://api.quetext.com/api/v2/report/${reportId}`, {
+        // Report is complete, fetch full results
+        const resultRes = await fetch(`https://www.quetext.com/api/v2/report/${reportId}`, {
           headers: { 'x-api-key': apiKey },
         });
         reportData = await resultRes.json();
@@ -153,26 +153,17 @@ export async function POST(req: Request) {
       );
     }
 
-    // Step 3: Deduct the exact number of credits
+    // Step 3: Deduct credits AFTER the check completes
     await pool.query('UPDATE users SET credits = credits - $1 WHERE id = $2', [
       creditsNeeded,
       decoded.userId,
     ]);
 
-    // Step 4: Parse Quetext response (handle various possible shapes)
+    // Step 4: Parse report results
+    // Quetext report response: { status: true, data: { score: 12.5, ... } }
     const report = reportData?.data || reportData;
-    const similarityScore =
-      report?.similarityScore ??
-      report?.score ??
-      report?.plagiarism_score ??
-      report?.similarity?.score ??
-      0;
-    const matches =
-      report?.matches ||
-      report?.sources ||
-      report?.results ||
-      report?.similarity?.matches ||
-      [];
+    const similarityScore = report?.score ?? report?.similarityScore ?? 0;
+    const matches = report?.matches || report?.sources || [];
 
     return NextResponse.json({
       success: true,
