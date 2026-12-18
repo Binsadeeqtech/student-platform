@@ -46,13 +46,25 @@ export default function Dashboard() {
             <div className="bg-blue-50 text-blue-700 px-4 py-2.5 rounded-lg font-bold border border-blue-100">
               Credits: {credits ?? '...'}
             </div>
-            <Link href="/pricing" className="bg-yellow-500 text-white px-5 py-2.5 rounded-lg font-bold shadow-sm hover:bg-yellow-600 transition">
+            <Link
+              href="/plagiarism"
+              className="bg-purple-600 text-white px-5 py-2.5 rounded-lg font-bold shadow-sm hover:bg-purple-700 transition"
+            >
+              🔍 Plagiarism Check
+            </Link>
+            <Link
+              href="/pricing"
+              className="bg-yellow-500 text-white px-5 py-2.5 rounded-lg font-bold shadow-sm hover:bg-yellow-600 transition"
+            >
               Buy Credits
             </Link>
-            <Link href="/project/new" className="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-bold shadow hover:bg-blue-700 transition">
+            <Link
+              href="/project/new"
+              className="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-bold shadow hover:bg-blue-700 transition"
+            >
               + Create New Project
             </Link>
-            <button 
+            <button
               onClick={handleLogout}
               className="bg-white border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg font-bold shadow-sm hover:bg-gray-50 transition"
             >
@@ -75,19 +87,29 @@ export default function Dashboard() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {projects.map(project => (
-              <div key={project.id} className="bg-white rounded-xl shadow-sm p-6 flex flex-col justify-between border border-gray-100 hover:shadow-md transition">
+              <div
+                key={project.id}
+                className="bg-white rounded-xl shadow-sm p-6 flex flex-col justify-between border border-gray-100 hover:shadow-md transition"
+              >
                 <div>
                   <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded uppercase tracking-wide">
                     {project.document_type || 'Project'}
                   </span>
-                  <h3 className="text-lg font-bold text-gray-800 mt-3 line-clamp-2">{project.question_text}</h3>
-                  <p className="text-sm text-gray-500 mt-1">{project.course_name} • Level {project.level}</p>
+                  <h3 className="text-lg font-bold text-gray-800 mt-3 line-clamp-2">
+                    {project.question_text}
+                  </h3>
+                  <p className="text-sm text-gray-500 mt-1">
+                    {project.course_name} • Level {project.level}
+                  </p>
                 </div>
                 <div className="mt-6 flex justify-between items-center">
                   <span className="text-xs text-gray-400">
                     {new Date(project.created_at).toLocaleDateString()}
                   </span>
-                  <Link href={`/project/${project.id}/write`} className="text-sm font-semibold text-blue-600 hover:text-blue-800">
+                  <Link
+                    href={`/project/${project.id}/write`}
+                    className="text-sm font-semibold text-blue-600 hover:text-blue-800"
+                  >
                     Open Workspace →
                   </Link>
                 </div>
