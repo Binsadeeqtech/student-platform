@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 export default function Pricing() {
   const router = useRouter();
   const [credits, setCredits] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     fetch('/api/user')
@@ -14,10 +15,21 @@ export default function Pricing() {
       });
   }, []);
 
-  const handleBuy = (creditsToBuy: number, amount: number) => {
-    alert(
-      `You selected ${creditsToBuy} credit(s) for ₦${amount.toLocaleString()}. Korapay payment integration is coming in the next step.`
-    );
+  const handleBuy = async (creditsToAdd: number, amount: number) => {
+    setLoading(true);
+    const res = await fetch('/api/payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ creditsToAdd, amount }),
+    });
+
+    const data = await res.json();
+    if (res.ok && data.checkoutUrl) {
+      window.location.href = data.checkoutUrl;
+    } else {
+      alert(data.error || 'Payment initialization failed');
+      setLoading(false);
+    }
   };
 
   return (
@@ -25,8 +37,7 @@ export default function Pricing() {
       <div className="max-w-4xl mx-auto text-center mb-12">
         <h1 className="text-4xl font-extrabold text-gray-900">Upgrade Your Account</h1>
         <p className="text-gray-600 mt-4 text-lg">
-          You currently have{' '}
-          <span className="font-bold text-blue-600">{credits ?? '...'} credit(s)</span> remaining.
+          You currently have <span className="font-bold text-blue-600">{credits ?? '...'} credit(s)</span> remaining.
         </p>
         <p className="text-sm text-gray-500 mt-2">
           <strong>1 Credit = ₦300</strong> • Assignment = 1 Credit • Seminar = 3 Credits • Project = 5 Credits
@@ -47,10 +58,11 @@ export default function Pricing() {
             </ul>
           </div>
           <button
+            disabled={loading}
             onClick={() => handleBuy(1, 300)}
-            className="mt-8 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700"
+            className="mt-8 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400"
           >
-            Buy 1 Credit — ₦300
+            {loading ? 'Processing...' : 'Buy 1 Credit — ₦300'}
           </button>
         </div>
 
@@ -71,10 +83,11 @@ export default function Pricing() {
             </ul>
           </div>
           <button
+            disabled={loading}
             onClick={() => handleBuy(5, 1500)}
-            className="mt-8 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700"
+            className="mt-8 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400"
           >
-            Buy 5 Credits — ₦1,500
+            {loading ? 'Processing...' : 'Buy 5 Credits — ₦1,500'}
           </button>
         </div>
 
@@ -93,16 +106,20 @@ export default function Pricing() {
             </ul>
           </div>
           <button
+            disabled={loading}
             onClick={() => handleBuy(10, 3000)}
-            className="mt-8 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700"
+            className="mt-8 w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400"
           >
-            Buy 10 Credits — ₦3,000
+            {loading ? 'Processing...' : 'Buy 10 Credits — ₦3,000'}
           </button>
         </div>
       </div>
 
       <div className="text-center mt-8">
-        <button onClick={() => router.push('/dashboard')} className="text-blue-600 hover:underline font-medium">
+        <button
+          onClick={() => router.push('/dashboard')}
+          className="text-blue-600 hover:underline font-medium"
+        >
           ← Back to Dashboard
         </button>
       </div>

@@ -12,19 +12,61 @@ export async function POST(req: Request) {
     const decoded = verifyToken(token);
     if (!decoded) return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
 
-    // For now, allow only 1 credit per account
-    const userRes = await pool.query('SELECT credits FROM users WHERE id = $1', [decoded.userId]);
-    if (userRes.rows[0]?.credits >= 1) {
-      return NextResponse.json(
-        { error: 'For now, each account is limited to 1 free credit. Payment is not yet active.' },
-        { status: 403 }
-      );
+    const { creditsToAdd, amount } = await req.json();
+    if (!creditsToAdd || !amount) {
+      return NextResponse.json({ error: 'Credits and amount required' }, { status: 400 });
     }
 
-    await pool.query('UPDATE users SET credits = 1 WHERE id = $1', [decoded.userId]);
+    // Get user info
+    const userRes = await pool.query(
+      'SELECT email, institution, registration_number FROM users WHERE id = $1',
+      [decoded.userId]
+    );
+    if (userRes.rows.length === 0) {
+      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+    }
+    const user = userRes.rows[0];
 
-    return NextResponse.json({ success: true, message: 'Credit added (limit 1).' });
+    const merchantReference = `CREDIT_${decoded.userId}_${creditsToAdd}_${Date.now()}`;
+
+    // Save pending transaction
+    await pool.query(
+      `INSERT INTO payment_transactions (user_id, merchant_reference, credits_to_add, amount, status)
+       VALUES ($1, $2, $3, $4, 'pending')`,
+      [decoded.userId, merchantReference, creditsToAdd, amount]
+    );
+
+    // Call Katpay
+    const res = await fetch('https://api.katpay.co/v1/transfer-payments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.KATPAY_SECRET_KEY}`,
+      },
+      body: JSON.stringify({
+        amount,
+        customer_name: user.email.split('@')[0],
+        customer_email: user.email,
+        callback_url: 'https://student-platform-kappa-ten.vercel.app/api/payment/webhook',
+        merchant_reference: merchantReference,
+        description: `Buy ${creditsToAdd} credits`,
+        metadata: { userId: decoded.userId, creditsToAdd },
+        success_url: 'https://student-platform-kappa-ten.vercel.app/payment/success',
+      }),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      return NextResponse.json({ error: data?.message || 'Katpay error' }, { status: 500 });
+    }
+
+    return NextResponse.json({
+      success: true,
+      checkoutUrl: data.data.checkout_url,
+      reference: merchantReference,
+    });
   } catch (error: any) {
+    console.error('Payment init error:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
-} 
+}
