@@ -86,12 +86,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Plagiarism service not configured' }, { status: 500 });
     }
 
-    // Step 1: Submit report to Quetext
+    // Step 1: Submit report to Quetext (correct base URL with www)
     const submitRes = await fetch('https://www.quetext.com/api/v2/report', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-key': apiKey,
+        'X-API-Key': apiKey,
       },
       body: JSON.stringify({ text: cleanText }),
     });
@@ -117,8 +117,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid response from plagiarism service' }, { status: 500 });
     }
 
-    // Step 2: Poll until progress reaches 1.0 (100%)
-    // Quetext returns: { status: true, data: [ { Progress: 0.75, id: "..." } ] }
+    // Step 2: Poll until progress reaches 1.0
+    // Official response: { "status": true, "data": { "progress": 0.75 } }
     let reportData = null;
     let attempts = 0;
     const maxAttempts = 40; // 40 × 2.5s = 100 seconds
@@ -127,17 +127,17 @@ export async function POST(req: Request) {
       await new Promise((resolve) => setTimeout(resolve, 2500));
 
       const progressRes = await fetch(`https://www.quetext.com/api/v2/report-progress/${reportId}`, {
-        headers: { 'x-api-key': apiKey },
+        headers: { 'X-API-Key': apiKey },
       });
       const progressData = await progressRes.json();
 
-      // Quetext returns data as an ARRAY with capitalized "Progress"
-      const progress = progressData?.data?.[0]?.Progress ?? 0;
+      // Correct field: data.progress (lowercase, NOT array, NOT Progress)
+      const progress = progressData?.data?.progress ?? 0;
 
       if (progress >= 1) {
         // Report is complete, fetch full results
         const resultRes = await fetch(`https://www.quetext.com/api/v2/report/${reportId}`, {
-          headers: { 'x-api-key': apiKey },
+          headers: { 'X-API-Key': apiKey },
         });
         reportData = await resultRes.json();
         break;
@@ -160,7 +160,6 @@ export async function POST(req: Request) {
     ]);
 
     // Step 4: Parse report results
-    // Quetext report response: { status: true, data: { score: 12.5, ... } }
     const report = reportData?.data || reportData;
     const similarityScore = report?.score ?? report?.similarityScore ?? 0;
     const matches = report?.matches || report?.sources || [];
