@@ -9,6 +9,7 @@ export default function PlagiarismChecker() {
   const [pastedText, setPastedText] = useState('');
   const [loading, setLoading] = useState(false);
   const [correcting, setCorrecting] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [correctedText, setCorrectedText] = useState('');
   const [error, setError] = useState('');
@@ -72,6 +73,30 @@ export default function PlagiarismChecker() {
       setError(data.error || 'AI correction failed');
     }
     setCorrecting(false);
+  };
+
+  const handleDownload = async (format: 'docx' | 'pdf') => {
+    setDownloading(true);
+    try {
+      const res = await fetch('/api/plagiarism/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: correctedText, format }),
+      });
+      if (!res.ok) throw new Error('Download failed');
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Corrected_Document.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (err) {
+      alert('Failed to download file');
+    }
+    setDownloading(false);
   };
 
   return (
@@ -159,12 +184,59 @@ export default function PlagiarismChecker() {
             {result.matches && result.matches.length > 0 && (
               <div className="mb-6">
                 <h3 className="font-bold text-gray-800 mb-2">Flagged Passages ({result.matches.length})</h3>
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {result.matches.map((m: any, i: number) => (
-                    <div key={i} className="bg-red-50 border border-red-100 p-3 rounded-lg text-sm text-gray-700">
-                      {m.text || m.matchedText || JSON.stringify(m)}
-                    </div>
-                  ))}
+                <div className="space-y-3 max-h-96 overflow-y-auto">
+                  {result.matches.map((m: any, i: number) => {
+                    let parsed: any = m;
+                    if (typeof m === 'string') {
+                      try {
+                        parsed = JSON.parse(m);
+                      } catch {
+                        parsed = { input_text_match: m };
+                      }
+                    }
+
+                    const matchedText =
+                      parsed?.matched_text ||
+                      parsed?.input_text_match ||
+                      parsed?.text ||
+                      parsed?.matchedText ||
+                      'Unknown passage';
+
+                    const source =
+                      parsed?.source ||
+                      parsed?.url ||
+                      (parsed?.matched_source && parsed.matched_source?.url) ||
+                      '';
+
+                    const similarity =
+                      parsed?.percent_similar ||
+                      parsed?.similarity ||
+                      parsed?.score ||
+                      '';
+
+                    return (
+                      <div key={i} className="bg-red-50 border border-red-100 p-4 rounded-lg text-sm text-gray-700">
+                        <p className="font-medium text-gray-800 mb-2 whitespace-pre-wrap">{matchedText}</p>
+                        <div className="flex flex-wrap gap-3 text-xs text-gray-500 items-center">
+                          {similarity && (
+                            <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded font-semibold">
+                              Similarity: {similarity}%
+                            </span>
+                          )}
+                          {source && (
+                            <a
+                              href={source}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:underline truncate max-w-md"
+                            >
+                              {source}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -188,12 +260,28 @@ export default function PlagiarismChecker() {
               value={correctedText}
               readOnly
             />
-            <button
-              onClick={() => navigator.clipboard.writeText(correctedText)}
-              className="mt-3 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700"
-            >
-              Copy Corrected Text
-            </button>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button
+                onClick={() => navigator.clipboard.writeText(correctedText)}
+                className="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700"
+              >
+                Copy Corrected Text
+              </button>
+              <button
+                disabled={downloading}
+                onClick={() => handleDownload('docx')}
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400"
+              >
+                {downloading ? 'Generating...' : '📥 Download DOCX'}
+              </button>
+              <button
+                disabled={downloading}
+                onClick={() => handleDownload('pdf')}
+                className="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 disabled:bg-gray-400"
+              >
+                {downloading ? 'Generating...' : '📥 Download PDF'}
+              </button>
+            </div>
           </div>
         )}
       </div>
