@@ -26,12 +26,11 @@ export async function POST(req: Request) {
     const font = await pdfDoc.embedFont(StandardFonts.TimesRoman);
     const boldFont = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
 
-    const pageWidth = 595;  // A4
+    const pageWidth = 595;
     const pageHeight = 842;
-    const margin = 72; // 1 inch both sides
+    const margin = 72;
     const maxWidth = pageWidth - margin * 2;
 
-    // Helper to wrap text into lines
     const wrapText = (text: string, maxWidth: number, usedFont: any, fontSize: number) => {
       const words = text.replace(/[^\x20-\x7E]/g, '').split(/\s+/);
       const lines: string[] = [];
@@ -50,47 +49,34 @@ export async function POST(req: Request) {
       return lines;
     };
 
-    // --- COVER PAGE ---
+    // COVER PAGE
     const coverPage = pdfDoc.addPage([pageWidth, pageHeight]);
     const drawCenter = (text: string, y: number, size: number, usedFont: any) => {
       const t = text.replace(/[^\x20-\x7E]/g, '');
       const w = usedFont.widthOfTextAtSize(t, size);
-      coverPage.drawText(t, {
-        x: (pageWidth - w) / 2,
-        y,
-        size,
-        font: usedFont,
-        color: rgb(0, 0, 0),
-      });
+      coverPage.drawText(t, { x: (pageWidth - w) / 2, y, size, font: usedFont, color: rgb(0, 0, 0) });
     };
 
-    drawCenter((project.institution || 'INSTITUTION').toUpperCase(), pageHeight - 100, 16, boldFont);
-    drawCenter((project.faculty || 'FACULTY/COLLEGE').toUpperCase(), pageHeight - 140, 14, font);
-    drawCenter(`DEPARTMENT OF ${(project.department || 'DEPARTMENT').toUpperCase()}`, pageHeight - 170, 14, font);
-    drawCenter(`TOPIC: ${(project.question_text || 'TOPIC').toUpperCase()}`, pageHeight - 260, 14, boldFont);
+    drawCenter((project.institution || '').toUpperCase(), pageHeight - 100, 16, boldFont);
+    drawCenter((project.faculty || '').toUpperCase(), pageHeight - 140, 14, font);
+    drawCenter(`DEPARTMENT OF ${(project.department || '').toUpperCase()}`, pageHeight - 170, 14, font);
+    drawCenter(`TOPIC: ${(project.question_text || '').toUpperCase()}`, pageHeight - 260, 14, boldFont);
     drawCenter('BY', pageHeight - 330, 14, font);
-    drawCenter(`NAME: ${(project.student_name || 'STUDENT').toUpperCase()}`, pageHeight - 360, 14, font);
-    if (project.group_name) {
-      drawCenter(`GROUP: ${project.group_name.toUpperCase()}`, pageHeight - 385, 14, font);
-    }
+    drawCenter(`NAME: ${(project.student_name || '').toUpperCase()}`, pageHeight - 360, 14, font);
+    if (project.group_name) drawCenter(`GROUP: ${project.group_name.toUpperCase()}`, pageHeight - 385, 14, font);
     drawCenter(`REG NO: ${project.registration_number || 'N/A'}`, pageHeight - 410, 14, font);
-    drawCenter(`COURSE: ${(project.course_name || 'COURSE').toUpperCase()}`, pageHeight - 460, 14, font);
-    drawCenter(`LEVEL: ${project.level || 'N/A'}`, pageHeight - 485, 14, font);
-    drawCenter(
-      new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }).toUpperCase(),
-      pageHeight - 560,
-      14,
-      font
-    );
+    drawCenter(`COURSE: ${(project.course_name || '').toUpperCase()}`, pageHeight - 460, 14, font);
+    drawCenter(`LEVEL: ${project.level || ''}`, pageHeight - 485, 14, font);
+    drawCenter(new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }).toUpperCase(), pageHeight - 560, 14, font);
 
-    // --- BODY ---
+    // BODY
     let page = pdfDoc.addPage([pageWidth, pageHeight]);
     let y = pageHeight - margin;
-    const lineHeight = 21; // ~1.5 spacing for 12pt
+    const lineHeight = 21;
 
-    const addParagraph = (text: string, isHeading = false) => {
-      const usedFont = isHeading ? boldFont : font;
-      const size = isHeading ? 14 : 12;
+    const addText = (text: string, isHeading = false, isChapter = false) => {
+      const usedFont = isHeading || isChapter ? boldFont : font;
+      const size = isChapter ? 14 : isHeading ? 12 : 12;
       const lines = wrapText(text, maxWidth, usedFont, size);
       lines.forEach((line) => {
         if (y < margin) {
@@ -98,18 +84,47 @@ export async function POST(req: Request) {
           y = pageHeight - margin;
         }
         const width = usedFont.widthOfTextAtSize(line, size);
-        const x = isHeading ? (pageWidth - width) / 2 : margin;
+        const x = isChapter ? (pageWidth - width) / 2 : margin;
         page.drawText(line, { x, y, size, font: usedFont, color: rgb(0, 0, 0) });
         y -= lineHeight;
       });
       y -= 10;
     };
 
+    const formatTitle = (key: string) => {
+      if (key === 'assignment_body') return '';
+      const match = key.match(/^chapter_(\d)_(\d)_(.+)$/);
+      if (match) {
+        return `${match[1]}.${match[2]} ${match[3].replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}`;
+      }
+      return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    };
+
+    let currentChapter = '';
+    const chapterHeadingMap: Record<string, string> = {
+      '1': 'CHAPTER ONE: INTRODUCTION',
+      '2': 'CHAPTER TWO: LITERATURE REVIEW',
+      '3': 'CHAPTER THREE: RESEARCH METHODOLOGY',
+      '4': 'CHAPTER FOUR: DATA PRESENTATION AND ANALYSIS',
+      '5': 'CHAPTER FIVE: SUMMARY, CONCLUSION AND RECOMMENDATIONS',
+    };
+
     sections.forEach((section) => {
-      addParagraph(section.section_key.replace(/_/g, ' ').toUpperCase(), true);
+      const chapMatch = section.section_key.match(/^chapter_(\d)_/);
+      if (chapMatch) {
+        const chapNum = chapMatch[1];
+        if (currentChapter !== chapNum) {
+          currentChapter = chapNum;
+          addText(chapterHeadingMap[chapNum] || `CHAPTER ${chapNum}`, false, true);
+        }
+      }
+
+      const title = formatTitle(section.section_key);
+      if (title) addText(title.toUpperCase(), true);
+
       if (section.student_content) {
         const paras = section.student_content.split(/\n+/).filter((p: string) => p.trim() !== '');
-        paras.forEach((p: string) => addParagraph(p.trim(), false));
+        paras.forEach((p: string) => addText(p.trim(), false));
       }
     });
 

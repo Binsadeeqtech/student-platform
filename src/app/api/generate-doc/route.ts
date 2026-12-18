@@ -25,17 +25,74 @@ export async function POST(req: Request) {
     const sectionsRes = await pool.query('SELECT * FROM sections WHERE project_id = $1 ORDER BY id ASC', [projectId]);
     const sections = sectionsRes.rows;
 
-    // Build body paragraphs with JUSTIFIED alignment and equal margins
+    // Format section title nicely
+    const formatTitle = (key: string) => {
+      // e.g. chapter_1_1_background -> 1.1 Background
+      // e.g. assignment_body -> (blank heading for assignment)
+      if (key === 'assignment_body') return '';
+      const match = key.match(/^chapter_(\d)_(\d)_(.+)$/);
+      if (match) {
+        const num = `${match[1]}.${match[2]}`;
+        const title = match[3].replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+        return `${num} ${title}`;
+      }
+      const chapMatch = key.match(/^chapter_(\d)$/);
+      if (chapMatch) {
+        return `CHAPTER ${chapMatch[1]}`;
+      }
+      return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    };
+
     const bodyChildren: any[] = [];
+    let currentChapter = '';
+
     sections.forEach((section) => {
-      bodyChildren.push(
-        new docx.Paragraph({
-          text: section.section_key.replace(/_/g, ' ').toUpperCase(),
-          heading: docx.HeadingLevel.HEADING_1,
-          alignment: docx.AlignmentType.CENTER,
-          spacing: { before: 400, after: 300 },
-        })
-      );
+      // For project sections with chapter_ prefix, insert chapter heading if it changes
+      const chapMatch = section.section_key.match(/^chapter_(\d)_/);
+      if (chapMatch) {
+        const chapNum = chapMatch[1];
+        const chapterHeadingMap: Record<string, string> = {
+          '1': 'CHAPTER ONE: INTRODUCTION',
+          '2': 'CHAPTER TWO: LITERATURE REVIEW',
+          '3': 'CHAPTER THREE: RESEARCH METHODOLOGY',
+          '4': 'CHAPTER FOUR: DATA PRESENTATION AND ANALYSIS',
+          '5': 'CHAPTER FIVE: SUMMARY, CONCLUSION AND RECOMMENDATIONS',
+        };
+        if (currentChapter !== chapNum) {
+          currentChapter = chapNum;
+          bodyChildren.push(
+            new docx.Paragraph({
+              children: [
+                new docx.TextRun({
+                  text: chapterHeadingMap[chapNum] || `CHAPTER ${chapNum}`,
+                  bold: true,
+                  font: 'Times New Roman',
+                  size: 28, // 14pt
+                }),
+              ],
+              alignment: docx.AlignmentType.CENTER,
+              spacing: { before: 400, after: 300 },
+            })
+          );
+        }
+      }
+
+      const title = formatTitle(section.section_key);
+      if (title) {
+        bodyChildren.push(
+          new docx.Paragraph({
+            children: [
+              new docx.TextRun({
+                text: title.toUpperCase(),
+                bold: true,
+                font: 'Times New Roman',
+                size: 24, // 12pt
+              }),
+            ],
+            spacing: { before: 300, after: 200 },
+          })
+        );
+      }
 
       if (section.student_content) {
         const paragraphs = section.student_content.split(/\n+/).filter((p: string) => p.trim() !== '');
@@ -46,12 +103,12 @@ export async function POST(req: Request) {
                 new docx.TextRun({
                   text: para.trim(),
                   font: 'Times New Roman',
-                  size: 24, // 12pt
+                  size: 24,
                 }),
               ],
               alignment: docx.AlignmentType.JUSTIFIED,
-              spacing: { after: 200, line: 360 }, // 1.5 line spacing
-              indent: { firstLine: 720 }, // Standard first-line indent
+              spacing: { after: 200, line: 360 },
+              indent: { firstLine: 720 },
             })
           );
         });
@@ -63,16 +120,11 @@ export async function POST(req: Request) {
         {
           properties: {
             page: {
-              margin: {
-                top: 1440,    // 1 inch
-                bottom: 1440, // 1 inch
-                left: 1440,   // 1 inch left
-                right: 1440,  // 1 inch right
-              },
+              margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 },
             },
           },
           children: [
-            // --- COVER PAGE ---
+            // COVER PAGE
             new docx.Paragraph({
               text: (project.institution || 'INSTITUTION NAME').toUpperCase(),
               heading: docx.HeadingLevel.TITLE,
@@ -80,19 +132,19 @@ export async function POST(req: Request) {
               spacing: { after: 400 },
             }),
             new docx.Paragraph({
-              text: `${(project.faculty || 'FACULTY/COLLEGE').toUpperCase()}`,
+              text: (project.faculty || '').toUpperCase(),
               heading: docx.HeadingLevel.HEADING_1,
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 400 },
             }),
             new docx.Paragraph({
-              text: `DEPARTMENT OF ${(project.department || 'DEPARTMENT').toUpperCase()}`,
+              text: `DEPARTMENT OF ${(project.department || '').toUpperCase()}`,
               heading: docx.HeadingLevel.HEADING_1,
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 800 },
             }),
             new docx.Paragraph({
-              text: `TOPIC: ${(project.question_text || 'TOPIC').toUpperCase()}`,
+              text: `TOPIC: ${(project.question_text || '').toUpperCase()}`,
               heading: docx.HeadingLevel.HEADING_1,
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 800 },
@@ -103,7 +155,7 @@ export async function POST(req: Request) {
               spacing: { after: 200 },
             }),
             new docx.Paragraph({
-              text: `NAME: ${(project.student_name || 'STUDENT').toUpperCase()}`,
+              text: `NAME: ${(project.student_name || '').toUpperCase()}`,
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 100 },
             }),
@@ -122,12 +174,12 @@ export async function POST(req: Request) {
               spacing: { after: 800 },
             }),
             new docx.Paragraph({
-              text: `COURSE: ${(project.course_name || 'COURSE').toUpperCase()}`,
+              text: `COURSE: ${(project.course_name || '').toUpperCase()}`,
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 100 },
             }),
             new docx.Paragraph({
-              text: `LEVEL: ${project.level || 'N/A'}`,
+              text: `LEVEL: ${project.level || ''}`,
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 800 },
             }),
@@ -136,11 +188,7 @@ export async function POST(req: Request) {
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 400 },
             }),
-
-            // --- PAGE BREAK ---
             new docx.Paragraph({ text: '', pageBreakBefore: true }),
-
-            // --- BODY ---
             ...bodyChildren,
           ],
         },

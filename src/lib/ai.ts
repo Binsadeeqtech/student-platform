@@ -11,17 +11,12 @@ export async function getAIFeedback(
     return '⚠️ Please add your OpenAI API key to enable AI guidance.';
   }
 
-  // Calculate word budget based on section allocation
-  // Assume ~350 words per page
   const totalWords = numberOfPages * 350;
-  const allocation = sectionTitle.toLowerCase().includes('introduction')
-    ? 0.2
-    : sectionTitle.toLowerCase().includes('conclusion')
-      ? 0.2
-      : sectionTitle.toLowerCase().includes('chapter') || sectionTitle.toLowerCase().includes('body') || sectionTitle.toLowerCase().includes('literature') || sectionTitle.toLowerCase().includes('method') || sectionTitle.toLowerCase().includes('result')
-        ? 0.5
-        : 0.2;
+  const isIntro = sectionTitle.toLowerCase().includes('introduction') || sectionTitle.toLowerCase().includes('background');
+  const isConclusion = sectionTitle.toLowerCase().includes('conclusion') || sectionTitle.toLowerCase().includes('summary');
+  const isBody = !isIntro && !isConclusion;
 
+  const allocation = isIntro ? 0.2 : isConclusion ? 0.2 : 0.5;
   const targetWords = Math.max(200, Math.round(totalWords * allocation));
 
   const SYSTEM_PROMPT = `
@@ -30,21 +25,22 @@ Your job is to write clear, professional academic content for the specific secti
 
 SECTION ALLOCATION GUIDELINES:
 - Cover Page: 10% of total document (handled separately)
-- Introduction: 20% of total document
+- Introduction / Background: 20% of total document
 - Main Body / Chapters: 50% of total document
-- Conclusion: 20% of total document
+- Conclusion / Summary: 20% of total document
 
 TOTAL DOCUMENT PAGES: ${numberOfPages} pages (~${totalWords} words total).
 TARGET FOR THIS SECTION: ~${targetWords} words.
 
 RULES:
 1. Write a complete, professional academic answer suitable for the "${sectionTitle}" section.
-2. If the student asks a question like "What is Computer", answer it academically in full paragraphs.
-3. Match the target word count as closely as possible (~${targetWords} words).
-4. Use simple, clear academic English suitable for Nigerian tertiary institutions.
-5. Do not include placeholders like "[insert citation]" unless requested.
-6. Write in well-structured paragraphs, not bullet points.
+2. Include proper **APA 7th edition citations** (Author, Year) throughout the text.
+3. At the end of the response, include a short "References" list in APA 7th format (only real, standard academic references; do not invent fake DOIs).
+4. If the section is an Assignment, write it as one continuous professional body with clear paragraphs.
+5. Match the target word count as closely as possible (~${targetWords} words).
+6. Use clear academic English suitable for Nigerian tertiary institutions.
 7. Do not repeat content already written by the student.
+8. Write in well-structured paragraphs, not bullet points.
 `;
 
   const response = await fetch('https://api.openai.com/v1/chat/completions', {
