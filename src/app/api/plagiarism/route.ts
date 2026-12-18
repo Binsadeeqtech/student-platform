@@ -53,13 +53,17 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Please upload a file or paste text' }, { status: 400 });
     }
 
-    const wordCount = text.trim().split(/\s+/).length;
+    const cleanText = text.trim();
+    const wordCount = cleanText ? cleanText.split(/\s+/).length : 0;
 
     if (wordCount < 20) {
-      return NextResponse.json({ error: 'Text must be at least 20 words for plagiarism check' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Text must be at least 20 words for plagiarism check' },
+        { status: 400 }
+      );
     }
 
-    // Credit check: 1 credit per 1,000 words (or part thereof)
+    // Credit rule: 1-1000 words = 1 credit, 1001-2000 words = 2 credits, etc.
     const creditsNeeded = Math.ceil(wordCount / 1000);
 
     const userRes = await pool.query('SELECT credits FROM users WHERE id = $1', [decoded.userId]);
@@ -68,34 +72,42 @@ export async function POST(req: Request) {
     const userCredits = userRes.rows[0].credits;
     if (userCredits < creditsNeeded) {
       return NextResponse.json(
-        { error: `You need ${creditsNeeded} credit(s) for ${wordCount} words, but you only have ${userCredits}. Please buy more credits.` },
+        {
+          error: `You have ${wordCount} words, which requires ${creditsNeeded} credit(s). You only have ${userCredits} credit(s). Please buy more credits.`,
+        },
         { status: 403 }
       );
     }
 
-    // Call Quetext API
+    // Ensure Quetext key exists
     const apiKey = process.env.QUETEXT_API_KEY;
     if (!apiKey) {
       return NextResponse.json({ error: 'Plagiarism service not configured' }, { status: 500 });
     }
 
-    // Step 1: Submit report
+    // Step 1: Submit report to Quetext
     const submitRes = await fetch('https://api.quetext.com/api/v2/report', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': apiKey,
       },
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text: cleanText }),
     });
 
     const submitData = await submitRes.json();
 
     if (!submitRes.ok) {
       if (submitRes.status === 402) {
-        return NextResponse.json({ error: 'Plagiarism service balance is low. Please contact admin.' }, { status: 500 });
+        return NextResponse.json(
+          { error: 'Plagiarism service balance is low. Please contact admin.' },
+          { status: 500 }
+        );
       }
-      return NextResponse.json({ error: submitData?.message || 'Failed to submit to Quetext' }, { status: 500 });
+      return NextResponse.json(
+        { error: submitData?.message || 'Failed to submit to Quetext' },
+        { status: 500 }
+      );
     }
 
     const reportId = submitData?.data?.id || submitData?.id;
@@ -104,7 +116,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid response from plagiarism service' }, { status: 500 });
     }
 
-    // Step 2: Poll until complete (max 45 seconds)
+    // Step 2: Poll until complete (max ~45 seconds)
     let reportData = null;
     for (let i = 0; i < 15; i++) {
       await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -127,10 +139,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Plagiarism check timed out. Please try again.' }, { status: 500 });
     }
 
-    // Deduct credits
-    await pool.query('UPDATE users SET credits = credits - $1 WHERE id = $2', [creditsNeeded, decoded.userId]);
+    // Step 3: Deduct the exact number of credits
+    await pool.query('UPDATE users SET credits = credits - $1 WHERE id = $2', [
+      creditsNeeded,
+      decoded.userId,
+    ]);
 
-    // Parse Quetext response
     const report = reportData?.data || reportData;
     const similarityScore = report?.similarityScore ?? report?.score ?? 0;
     const matches = report?.matches || report?.sources || [];
@@ -142,7 +156,7 @@ export async function POST(req: Request) {
       similarityScore,
       matches,
       reportId,
-      extractedText: text,
+      extractedText: cleanText,
     });
   } catch (error: any) {
     console.error('Plagiarism Error:', error);

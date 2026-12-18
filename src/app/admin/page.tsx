@@ -8,6 +8,11 @@ export default function AdminPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  // Credit management state
+  const [creditEmail, setCreditEmail] = useState('');
+  const [creditAmount, setCreditAmount] = useState('');
+  const [creditMsg, setCreditMsg] = useState('');
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -28,6 +33,49 @@ export default function AdminPage() {
     setLoading(false);
   };
 
+  const refreshData = async () => {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ adminSecret: secret }),
+    });
+    const result = await res.json();
+    if (res.ok) setData(result);
+  };
+
+  const handleAddCredits = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreditMsg('');
+    setError('');
+
+    const amount = Number(creditAmount);
+    if (!creditEmail || isNaN(amount)) {
+      setError('Please enter a valid email and credit amount');
+      return;
+    }
+
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        adminSecret: secret,
+        action: 'addCredits',
+        userEmail: creditEmail.trim(),
+        creditsToAdd: amount,
+      }),
+    });
+
+    const result = await res.json();
+    if (res.ok) {
+      setCreditMsg(result.message || 'Credits updated successfully');
+      setCreditEmail('');
+      setCreditAmount('');
+      refreshData();
+    } else {
+      setError(result.error || 'Failed to update credits');
+    }
+  };
+
   if (!data) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
@@ -45,7 +93,10 @@ export default function AdminPage() {
                 onChange={(e) => setSecret(e.target.value)}
               />
             </div>
-            <button disabled={loading} className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400">
+            <button
+              disabled={loading}
+              className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400"
+            >
               {loading ? 'Checking...' : 'Enter Admin Dashboard'}
             </button>
           </form>
@@ -67,6 +118,12 @@ export default function AdminPage() {
           </Link>
         </div>
 
+        {error && (
+          <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border border-red-100">
+            {error}
+          </div>
+        )}
+
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
@@ -81,6 +138,45 @@ export default function AdminPage() {
             <p className="text-sm text-gray-500">Total Sections Written</p>
             <p className="text-4xl font-extrabold text-green-600 mt-2">{data.stats.totalSections}</p>
           </div>
+        </div>
+
+        {/* Give Credits Form */}
+        <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
+          <h2 className="text-xl font-bold text-gray-800 mb-4">Manage Student Credits</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Add credits to a student account (use negative number to subtract).
+          </p>
+
+          {creditMsg && (
+            <div className="bg-green-50 text-green-700 p-3 rounded-lg mb-4 text-sm border border-green-100">
+              {creditMsg}
+            </div>
+          )}
+
+          <form onSubmit={handleAddCredits} className="flex flex-col sm:flex-row gap-3">
+            <input
+              type="email"
+              placeholder="Student email"
+              required
+              className="flex-1 p-3 border border-gray-300 rounded-lg text-black"
+              value={creditEmail}
+              onChange={(e) => setCreditEmail(e.target.value)}
+            />
+            <input
+              type="number"
+              placeholder="Credits (e.g. 5 or -1)"
+              required
+              className="w-full sm:w-48 p-3 border border-gray-300 rounded-lg text-black"
+              value={creditAmount}
+              onChange={(e) => setCreditAmount(e.target.value)}
+            />
+            <button
+              type="submit"
+              className="bg-indigo-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-indigo-700 whitespace-nowrap"
+            >
+              Update Credits
+            </button>
+          </form>
         </div>
 
         {/* Recent Users */}
@@ -103,7 +199,9 @@ export default function AdminPage() {
                   <td className="p-3">{u.institution || '-'}</td>
                   <td className="p-3">{u.registration_number || '-'}</td>
                   <td className="p-3">
-                    <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">{u.credits}</span>
+                    <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded font-bold">
+                      {u.credits}
+                    </span>
                   </td>
                   <td className="p-3">{new Date(u.created_at).toLocaleString()}</td>
                 </tr>

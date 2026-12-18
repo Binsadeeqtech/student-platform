@@ -1,120 +1,199 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 
-export default function Dashboard() {
+export default function PlagiarismChecker() {
   const router = useRouter();
-  const [projects, setProjects] = useState<any[]>([]);
   const [credits, setCredits] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [file, setFile] = useState<File | null>(null);
+  const [pastedText, setPastedText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [correcting, setCorrecting] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [correctedText, setCorrectedText] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    // Fetch projects
-    fetch('/api/projects/list')
-      .then(res => res.json())
-      .then(data => {
-        if (data.projects) setProjects(data.projects);
-        setLoading(false);
-      });
-
-    // Fetch user credits
     fetch('/api/user')
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (data.user) setCredits(data.user.credits);
       });
   }, []);
 
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/login');
+  const handleCheck = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    setResult(null);
+    setCorrectedText('');
+
+    const formData = new FormData();
+    if (file) formData.append('file', file);
+    if (pastedText.trim()) formData.append('text', pastedText.trim());
+
+    const res = await fetch('/api/plagiarism', {
+      method: 'POST',
+      body: formData,
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      setResult(data);
+      fetch('/api/user')
+        .then((r) => r.json())
+        .then((d) => {
+          if (d.user) setCredits(d.user.credits);
+        });
+    } else {
+      setError(data.error || 'Plagiarism check failed');
+    }
+    setLoading(false);
+  };
+
+  const handleCorrect = async () => {
+    if (!result?.extractedText) return;
+    setCorrecting(true);
+    setError('');
+
+    const res = await fetch('/api/plagiarism/correct', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: result.extractedText,
+        matches: result.matches,
+      }),
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      setCorrectedText(data.correctedText);
+    } else {
+      setError(data.error || 'AI correction failed');
+    }
+    setCorrecting(false);
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-6xl mx-auto">
-        
-        {/* Header */}
-        <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
+    <div className="min-h-screen bg-gray-50 py-10 px-4">
+      <div className="max-w-4xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-900">My Workspace</h1>
-            <p className="text-gray-500">Manage your assignments, seminars, and projects.</p>
+            <h1 className="text-3xl font-extrabold text-gray-900">Plagiarism Checker</h1>
+            <p className="text-gray-500 mt-1">
+              1 credit (₦300) per 1,000 words • Credits remaining: {credits ?? '...'}
+            </p>
           </div>
-          
-          <div className="flex flex-wrap gap-3 items-center">
-            <div className="bg-blue-50 text-blue-700 px-4 py-2.5 rounded-lg font-bold border border-blue-100">
-              Credits: {credits ?? '...'}
-            </div>
-            <Link
-              href="/plagiarism"
-              className="bg-purple-600 text-white px-5 py-2.5 rounded-lg font-bold shadow-sm hover:bg-purple-700 transition"
-            >
-              🔍 Plagiarism Check
-            </Link>
-            <Link
-              href="/pricing"
-              className="bg-yellow-500 text-white px-5 py-2.5 rounded-lg font-bold shadow-sm hover:bg-yellow-600 transition"
-            >
-              Buy Credits
-            </Link>
-            <Link
-              href="/project/new"
-              className="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-bold shadow hover:bg-blue-700 transition"
-            >
-              + Create New Project
-            </Link>
-            <button
-              onClick={handleLogout}
-              className="bg-white border border-gray-300 text-gray-700 px-5 py-2.5 rounded-lg font-bold shadow-sm hover:bg-gray-50 transition"
-            >
-              Sign Out
-            </button>
-          </div>
+          <button
+            onClick={() => router.push('/dashboard')}
+            className="text-blue-600 hover:underline font-medium"
+          >
+            ← Back to Dashboard
+          </button>
         </div>
 
-        {/* Project List */}
-        {loading ? (
-          <div className="text-center text-gray-500 py-10">Loading projects...</div>
-        ) : projects.length === 0 ? (
-          <div className="bg-white p-10 rounded-xl shadow-sm text-center">
-            <h3 className="text-xl font-semibold text-gray-700 mb-2">No projects yet</h3>
-            <p className="text-gray-500 mb-6">Start by creating your first assignment or seminar.</p>
-            <Link href="/project/new" className="text-blue-600 hover:underline font-semibold">
-              Create Project →
-            </Link>
+        {error && (
+          <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border border-red-100">
+            {error}
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map(project => (
-              <div
-                key={project.id}
-                className="bg-white rounded-xl shadow-sm p-6 flex flex-col justify-between border border-gray-100 hover:shadow-md transition"
-              >
-                <div>
-                  <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded uppercase tracking-wide">
-                    {project.document_type || 'Project'}
-                  </span>
-                  <h3 className="text-lg font-bold text-gray-800 mt-3 line-clamp-2">
-                    {project.question_text}
-                  </h3>
-                  <p className="text-sm text-gray-500 mt-1">
-                    {project.course_name} • Level {project.level}
-                  </p>
-                </div>
-                <div className="mt-6 flex justify-between items-center">
-                  <span className="text-xs text-gray-400">
-                    {new Date(project.created_at).toLocaleDateString()}
-                  </span>
-                  <Link
-                    href={`/project/${project.id}/write`}
-                    className="text-sm font-semibold text-blue-600 hover:text-blue-800"
-                  >
-                    Open Workspace →
-                  </Link>
+        )}
+
+        <form onSubmit={handleCheck} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
+          <h2 className="text-lg font-bold text-gray-800 mb-4">Upload File or Paste Text</h2>
+
+          <div className="mb-4">
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Upload File (.docx, .pdf, .txt)
+            </label>
+            <input
+              type="file"
+              accept=".docx,.pdf,.txt"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="w-full p-3 border border-gray-300 rounded-lg text-black"
+            />
+          </div>
+
+          <div className="mb-4">
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Or Paste Text
+            </label>
+            <textarea
+              rows={6}
+              className="w-full p-3 border border-gray-300 rounded-lg text-black resize-none"
+              placeholder="Paste your text here..."
+              value={pastedText}
+              onChange={(e) => setPastedText(e.target.value)}
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400"
+          >
+            {loading ? 'Checking Plagiarism...' : '🔍 Check Plagiarism'}
+          </button>
+        </form>
+
+        {result && (
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
+            <h2 className="text-lg font-bold text-gray-800 mb-4">Results</h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <p className="text-sm text-gray-500">Word Count</p>
+                <p className="text-2xl font-bold text-gray-900">{result.wordCount}</p>
+              </div>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <p className="text-sm text-gray-500">Similarity Score</p>
+                <p className={`text-2xl font-bold ${result.similarityScore > 30 ? 'text-red-600' : result.similarityScore > 15 ? 'text-yellow-600' : 'text-green-600'}`}>
+                  {result.similarityScore}%
+                </p>
+              </div>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <p className="text-sm text-gray-500">Credits Used</p>
+                <p className="text-2xl font-bold text-gray-900">{result.creditsUsed}</p>
+              </div>
+            </div>
+
+            {result.matches && result.matches.length > 0 && (
+              <div className="mb-6">
+                <h3 className="font-bold text-gray-800 mb-2">Flagged Passages ({result.matches.length})</h3>
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {result.matches.map((m: any, i: number) => (
+                    <div key={i} className="bg-red-50 border border-red-100 p-3 rounded-lg text-sm text-gray-700">
+                      {m.text || m.matchedText || JSON.stringify(m)}
+                    </div>
+                  ))}
                 </div>
               </div>
-            ))}
+            )}
+
+            <button
+              onClick={handleCorrect}
+              disabled={correcting}
+              className="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 disabled:bg-gray-400"
+            >
+              {correcting ? 'AI Correcting...' : '🤖 Correct with AI'}
+            </button>
+          </div>
+        )}
+
+        {correctedText && (
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <h2 className="text-lg font-bold text-gray-800 mb-4">Corrected Text</h2>
+            <textarea
+              rows={12}
+              className="w-full p-4 border border-gray-300 rounded-lg text-black text-sm leading-relaxed"
+              value={correctedText}
+              readOnly
+            />
+            <button
+              onClick={() => navigator.clipboard.writeText(correctedText)}
+              className="mt-3 bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700"
+            >
+              Copy Corrected Text
+            </button>
           </div>
         )}
       </div>
