@@ -25,10 +25,7 @@ export async function POST(req: Request) {
     const sectionsRes = await pool.query('SELECT * FROM sections WHERE project_id = $1 ORDER BY id ASC', [projectId]);
     const sections = sectionsRes.rows;
 
-    // Format section title nicely
     const formatTitle = (key: string) => {
-      // e.g. chapter_1_1_background -> 1.1 Background
-      // e.g. assignment_body -> (blank heading for assignment)
       if (key === 'assignment_body') return '';
       const match = key.match(/^chapter_(\d)_(\d)_(.+)$/);
       if (match) {
@@ -37,27 +34,25 @@ export async function POST(req: Request) {
         return `${num} ${title}`;
       }
       const chapMatch = key.match(/^chapter_(\d)$/);
-      if (chapMatch) {
-        return `CHAPTER ${chapMatch[1]}`;
-      }
+      if (chapMatch) return `CHAPTER ${chapMatch[1]}`;
       return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
     };
 
     const bodyChildren: any[] = [];
     let currentChapter = '';
 
+    const chapterHeadingMap: Record<string, string> = {
+      '1': 'CHAPTER ONE: INTRODUCTION',
+      '2': 'CHAPTER TWO: LITERATURE REVIEW',
+      '3': 'CHAPTER THREE: RESEARCH METHODOLOGY',
+      '4': 'CHAPTER FOUR: DATA PRESENTATION AND ANALYSIS',
+      '5': 'CHAPTER FIVE: SUMMARY, CONCLUSION AND RECOMMENDATIONS',
+    };
+
     sections.forEach((section) => {
-      // For project sections with chapter_ prefix, insert chapter heading if it changes
       const chapMatch = section.section_key.match(/^chapter_(\d)_/);
       if (chapMatch) {
         const chapNum = chapMatch[1];
-        const chapterHeadingMap: Record<string, string> = {
-          '1': 'CHAPTER ONE: INTRODUCTION',
-          '2': 'CHAPTER TWO: LITERATURE REVIEW',
-          '3': 'CHAPTER THREE: RESEARCH METHODOLOGY',
-          '4': 'CHAPTER FOUR: DATA PRESENTATION AND ANALYSIS',
-          '5': 'CHAPTER FIVE: SUMMARY, CONCLUSION AND RECOMMENDATIONS',
-        };
         if (currentChapter !== chapNum) {
           currentChapter = chapNum;
           bodyChildren.push(
@@ -67,7 +62,7 @@ export async function POST(req: Request) {
                   text: chapterHeadingMap[chapNum] || `CHAPTER ${chapNum}`,
                   bold: true,
                   font: 'Times New Roman',
-                  size: 28, // 14pt
+                  size: 28,
                 }),
               ],
               alignment: docx.AlignmentType.CENTER,
@@ -86,7 +81,7 @@ export async function POST(req: Request) {
                 text: title.toUpperCase(),
                 bold: true,
                 font: 'Times New Roman',
-                size: 24, // 12pt
+                size: 24,
               }),
             ],
             spacing: { before: 300, after: 200 },
@@ -124,62 +119,44 @@ export async function POST(req: Request) {
             },
           },
           children: [
-            // COVER PAGE
+            // --- COVER PAGE ---
             new docx.Paragraph({
-              text: (project.institution || 'INSTITUTION NAME').toUpperCase(),
+              text: (project.question_text || 'TOPIC').toUpperCase(),
               heading: docx.HeadingLevel.TITLE,
               alignment: docx.AlignmentType.CENTER,
-              spacing: { after: 400 },
-            }),
-            new docx.Paragraph({
-              text: (project.faculty || '').toUpperCase(),
-              heading: docx.HeadingLevel.HEADING_1,
-              alignment: docx.AlignmentType.CENTER,
-              spacing: { after: 400 },
-            }),
-            new docx.Paragraph({
-              text: `DEPARTMENT OF ${(project.department || '').toUpperCase()}`,
-              heading: docx.HeadingLevel.HEADING_1,
-              alignment: docx.AlignmentType.CENTER,
               spacing: { after: 800 },
             }),
             new docx.Paragraph({
-              text: `TOPIC: ${(project.question_text || '').toUpperCase()}`,
-              heading: docx.HeadingLevel.HEADING_1,
-              alignment: docx.AlignmentType.CENTER,
-              spacing: { after: 800 },
-            }),
-            new docx.Paragraph({
-              text: 'BY',
+              text: (project.student_name || 'STUDENT NAME').toUpperCase(),
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 200 },
-            }),
-            new docx.Paragraph({
-              text: `NAME: ${(project.student_name || '').toUpperCase()}`,
-              alignment: docx.AlignmentType.CENTER,
-              spacing: { after: 100 },
             }),
             ...(project.group_name
               ? [
                   new docx.Paragraph({
                     text: `GROUP: ${project.group_name.toUpperCase()}`,
                     alignment: docx.AlignmentType.CENTER,
-                    spacing: { after: 100 },
+                    spacing: { after: 200 },
                   }),
                 ]
               : []),
             new docx.Paragraph({
               text: `REG NO: ${project.registration_number || 'N/A'}`,
               alignment: docx.AlignmentType.CENTER,
-              spacing: { after: 800 },
+              spacing: { after: 200 },
             }),
             new docx.Paragraph({
-              text: `COURSE: ${(project.course_name || '').toUpperCase()}`,
+              text: `DEPARTMENT: ${(project.department || 'DEPARTMENT').toUpperCase()}`,
               alignment: docx.AlignmentType.CENTER,
-              spacing: { after: 100 },
+              spacing: { after: 200 },
             }),
             new docx.Paragraph({
-              text: `LEVEL: ${project.level || ''}`,
+              text: `${(project.faculty || 'FACULTY / COLLEGE / SCHOOL').toUpperCase()}`,
+              alignment: docx.AlignmentType.CENTER,
+              spacing: { after: 200 },
+            }),
+            new docx.Paragraph({
+              text: (project.institution || 'INSTITUTION').toUpperCase(),
               alignment: docx.AlignmentType.CENTER,
               spacing: { after: 800 },
             }),

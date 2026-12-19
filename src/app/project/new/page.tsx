@@ -6,7 +6,10 @@ export default function NewProject() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [institutionType, setInstitutionType] = useState<'university' | 'polytechnic'>('university');
+  const [institutionType, setInstitutionType] = useState<
+    'university' | 'polytechnic' | 'college_edu' | 'college_health'
+  >('university');
+
   const [formData, setFormData] = useState({
     documentType: 'assignment',
     institution: '',
@@ -19,6 +22,20 @@ export default function NewProject() {
     studentName: '',
     groupName: '',
   });
+
+  const facultyLabel =
+    institutionType === 'university'
+      ? 'Faculty'
+      : institutionType === 'polytechnic'
+      ? 'College'
+      : 'School';
+
+  const facultyPlaceholder =
+    institutionType === 'university'
+      ? 'e.g. Faculty of Science'
+      : institutionType === 'polytechnic'
+      ? 'e.g. College of Science and Technology'
+      : 'e.g. School of Education';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,10 +96,16 @@ export default function NewProject() {
               <select
                 className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-black bg-white"
                 value={institutionType}
-                onChange={(e) => setInstitutionType(e.target.value as 'university' | 'polytechnic')}
+                onChange={(e) =>
+                  setInstitutionType(
+                    e.target.value as 'university' | 'polytechnic' | 'college_edu' | 'college_health'
+                  )
+                }
               >
-                <option value="university">University</option>
-                <option value="polytechnic">Polytechnic</option>
+                <option value="university">University (Faculty)</option>
+                <option value="polytechnic">Polytechnic (College)</option>
+                <option value="college_edu">College of Education (School)</option>
+                <option value="college_health">College of Health Science (School)</option>
               </select>
             </div>
 
@@ -99,14 +122,10 @@ export default function NewProject() {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-2">
-                {institutionType === 'university' ? 'Faculty' : 'College'}
-              </label>
+              <label className="block text-sm font-semibold text-gray-700 mb-2">{facultyLabel}</label>
               <input
                 type="text"
-                placeholder={
-                  institutionType === 'university' ? 'e.g. Faculty of Science' : 'e.g. College of Science and Technology'
-                }
+                placeholder={facultyPlaceholder}
                 className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-black"
                 value={formData.faculty}
                 onChange={(e) => setFormData({ ...formData, faculty: e.target.value })}

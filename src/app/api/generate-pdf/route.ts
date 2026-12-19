@@ -57,17 +57,16 @@ export async function POST(req: Request) {
       coverPage.drawText(t, { x: (pageWidth - w) / 2, y, size, font: usedFont, color: rgb(0, 0, 0) });
     };
 
-    drawCenter((project.institution || '').toUpperCase(), pageHeight - 100, 16, boldFont);
-    drawCenter((project.faculty || '').toUpperCase(), pageHeight - 140, 14, font);
-    drawCenter(`DEPARTMENT OF ${(project.department || '').toUpperCase()}`, pageHeight - 170, 14, font);
-    drawCenter(`TOPIC: ${(project.question_text || '').toUpperCase()}`, pageHeight - 260, 14, boldFont);
-    drawCenter('BY', pageHeight - 330, 14, font);
-    drawCenter(`NAME: ${(project.student_name || '').toUpperCase()}`, pageHeight - 360, 14, font);
-    if (project.group_name) drawCenter(`GROUP: ${project.group_name.toUpperCase()}`, pageHeight - 385, 14, font);
-    drawCenter(`REG NO: ${project.registration_number || 'N/A'}`, pageHeight - 410, 14, font);
-    drawCenter(`COURSE: ${(project.course_name || '').toUpperCase()}`, pageHeight - 460, 14, font);
-    drawCenter(`LEVEL: ${project.level || ''}`, pageHeight - 485, 14, font);
-    drawCenter(new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }).toUpperCase(), pageHeight - 560, 14, font);
+    drawCenter((project.question_text || 'TOPIC').toUpperCase(), pageHeight - 120, 16, boldFont);
+    drawCenter((project.student_name || 'STUDENT NAME').toUpperCase(), pageHeight - 220, 14, font);
+    if (project.group_name) {
+      drawCenter(`GROUP: ${project.group_name.toUpperCase()}`, pageHeight - 250, 14, font);
+    }
+    drawCenter(`REG NO: ${project.registration_number || 'N/A'}`, pageHeight - 280, 14, font);
+    drawCenter(`DEPARTMENT: ${(project.department || 'DEPARTMENT').toUpperCase()}`, pageHeight - 320, 14, font);
+    drawCenter((project.faculty || 'FACULTY / COLLEGE / SCHOOL').toUpperCase(), pageHeight - 350, 14, font);
+    drawCenter((project.institution || 'INSTITUTION').toUpperCase(), pageHeight - 390, 14, boldFont);
+    drawCenter(new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }).toUpperCase(), pageHeight - 480, 14, font);
 
     // BODY
     let page = pdfDoc.addPage([pageWidth, pageHeight]);
@@ -76,7 +75,7 @@ export async function POST(req: Request) {
 
     const addText = (text: string, isHeading = false, isChapter = false) => {
       const usedFont = isHeading || isChapter ? boldFont : font;
-      const size = isChapter ? 14 : isHeading ? 12 : 12;
+      const size = isChapter ? 14 : 12;
       const lines = wrapText(text, maxWidth, usedFont, size);
       lines.forEach((line) => {
         if (y < margin) {

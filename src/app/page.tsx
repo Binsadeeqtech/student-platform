@@ -6,9 +6,7 @@ export default function Home() {
     <div className="min-h-screen bg-white font-sans selection:bg-blue-200">
       <Navbar />
 
-      {/* Hero Section */}
       <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
-        {/* Background Decorative Blobs */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full -z-10">
           <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-blue-100 rounded-full blur-3xl opacity-60"></div>
           <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-indigo-100 rounded-full blur-3xl opacity-60"></div>
@@ -16,7 +14,7 @@ export default function Home() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <span className="inline-block py-1 px-3 rounded-full bg-blue-50 text-blue-600 font-semibold text-sm mb-6 border border-blue-100">
-            ✨ The Smart Way to Write Your Projects
+            ✨ Smarter Academic Writing Starts Here
           </span>
           <h1 className="text-5xl md:text-7xl font-extrabold text-gray-900 tracking-tight mb-8 leading-tight">
             Write with Confidence. <br className="hidden md:block" />
@@ -25,7 +23,7 @@ export default function Home() {
             </span>
           </h1>
           <p className="mt-4 text-xl text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
-            Say goodbye to paying cyber cafés. Our AI-guided platform helps you structure, write, and format your Assignments, Seminars, and Final Projects—ensuring you actually understand your topic.
+            Structure, write, check plagiarism, and format your Assignments, Seminars, and Final Projects in minutes—with an Academic AI that helps you understand every step.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link href="/register" className="bg-blue-600 text-white px-8 py-4 rounded-full font-bold text-lg shadow-xl shadow-blue-600/30 hover:bg-blue-700 hover:shadow-blue-600/50 transition transform hover:-translate-y-1">
@@ -38,7 +36,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Features Section */}
       <section id="features" className="py-24 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
@@ -47,19 +44,16 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Feature 1 */}
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
               <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center text-2xl mb-6">📚</div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">Smart Templates</h3>
               <p className="text-gray-600 leading-relaxed">Instantly generate the correct structure for your Assignment, Seminar, or 5-Chapter Project based on your school's format.</p>
             </div>
-            {/* Feature 2 */}
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
               <div className="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center text-2xl mb-6">🤖</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">AI Writing Coach</h3>
-              <p className="text-gray-600 leading-relaxed">Get stuck? Our AI acts as a tutor, asking guiding questions and giving feedback. It never writes for you—it helps you think.</p>
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Academic AI</h3>
+              <p className="text-gray-600 leading-relaxed">Get section-by-section academic answers with recent APA 7th citations, tailored to your topic and page count.</p>
             </div>
-            {/* Feature 3 */}
             <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
               <div className="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center text-2xl mb-6">📄</div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">One-Click Formatting</h3>
@@ -69,21 +63,20 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Academic Integrity Section (Crucial for your business model) */}
       <section id="ethics" className="py-24 bg-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-center gap-16">
             <div className="lg:w-1/2">
               <h2 className="text-3xl font-bold text-gray-900 mb-6">We Don't Write For You. <br/><span className="text-blue-600">We Help You Write.</span></h2>
               <p className="text-lg text-gray-600 mb-6 leading-relaxed">
-                Paying someone to do your assignment is risky, expensive, and you learn nothing. When the external examiner asks you to defend your project, you're left stranded.
+                Copying or paying someone to do your assignment is risky, expensive, and you learn nothing. When the external examiner asks you to defend your project, you're left stranded.
               </p>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center gap-3 text-gray-700">
                   <span className="text-green-500 text-xl">✓</span> Understand your own topic deeply.
                 </li>
                 <li className="flex items-center gap-3 text-gray-700">
-                  <span className="text-green-500 text-xl">✓</span> Stop wasting money at the cyber café.
+                  <span className="text-green-500 text-xl">✓</span> Save time and money on formatting and typing.
                 </li>
                 <li className="flex items-center gap-3 text-gray-700">
                   <span className="text-green-500 text-xl">✓</span> Stay safe from plagiarism and AI-detection penalties.
@@ -101,8 +94,8 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="bg-blue-50 p-4 rounded-xl mb-4 border border-blue-100">
-                  <p className="text-sm text-blue-800 font-medium mb-1">🤖 AI Coach</p>
-                  <p className="text-sm text-gray-700">"You mentioned computers are used in hospitals. What specific problem does this solve for doctors?"</p>
+                  <p className="text-sm text-blue-800 font-medium mb-1">🤖 Academic AI</p>
+                  <p className="text-sm text-gray-700">"Computers are used in hospitals. What specific problem does this solve for doctors?"</p>
                 </div>
                 <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 text-sm text-gray-600 font-mono">
                   "Computers help doctors manage patient records..." <br/><br/>
@@ -114,7 +107,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Call to Action */}
       <section className="py-20 bg-blue-600">
         <div className="max-w-4xl mx-auto text-center px-4">
           <h2 className="text-4xl font-bold text-white mb-6">Ready to ace your next project?</h2>
@@ -125,7 +117,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="bg-gray-900 text-gray-400 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">

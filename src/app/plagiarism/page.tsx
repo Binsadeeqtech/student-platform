@@ -246,7 +246,7 @@ export default function PlagiarismChecker() {
               disabled={correcting}
               className="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 disabled:bg-gray-400"
             >
-              {correcting ? 'AI Correcting...' : '🤖 Correct with AI'}
+              {correcting ? 'Correcting...' : '✍️ Correct the Plagiarism'}
             </button>
           </div>
         )}

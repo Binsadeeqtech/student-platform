@@ -12,9 +12,12 @@ export async function getAIFeedback(
   }
 
   const totalWords = numberOfPages * 350;
-  const isIntro = sectionTitle.toLowerCase().includes('introduction') || sectionTitle.toLowerCase().includes('background');
-  const isConclusion = sectionTitle.toLowerCase().includes('conclusion') || sectionTitle.toLowerCase().includes('summary');
-  const isBody = !isIntro && !isConclusion;
+  const isIntro =
+    sectionTitle.toLowerCase().includes('introduction') ||
+    sectionTitle.toLowerCase().includes('background');
+  const isConclusion =
+    sectionTitle.toLowerCase().includes('conclusion') ||
+    sectionTitle.toLowerCase().includes('summary');
 
   const allocation = isIntro ? 0.2 : isConclusion ? 0.2 : 0.5;
   const targetWords = Math.max(200, Math.round(totalWords * allocation));
@@ -35,8 +38,8 @@ TARGET FOR THIS SECTION: ~${targetWords} words.
 RULES:
 1. Write a complete, professional academic answer suitable for the "${sectionTitle}" section.
 2. Include proper **APA 7th edition citations** (Author, Year) throughout the text.
-3. At the end of the response, include a short "References" list in APA 7th format (only real, standard academic references; do not invent fake DOIs).
-4. If the section is an Assignment, write it as one continuous professional body with clear paragraphs.
+3. Use only recent references from **2023 to date (2023, 2024, 2025, 2026)** wherever possible. Avoid old sources unless necessary for a foundational theory.
+4. At the end of the response, include a short "References" list in APA 7th format using recent sources (2023–2026). Do not invent fake DOIs.
 5. Match the target word count as closely as possible (~${targetWords} words).
 6. Use clear academic English suitable for Nigerian tertiary institutions.
 7. Do not repeat content already written by the student.

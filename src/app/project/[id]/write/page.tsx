@@ -16,7 +16,6 @@ export default function WritingWorkspace() {
   const [downloading, setDownloading] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
-  // AI State
   const [aiMessage, setAiMessage] = useState('');
   const [aiReply, setAiReply] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
@@ -49,7 +48,7 @@ export default function WritingWorkspace() {
       body: JSON.stringify({ sectionKey: activeSection.section_key, content }),
     });
     setSections(
-      sections.map((s) =>
+      sections.map(s =>
         s.section_key === activeSection.section_key ? { ...s, student_content: content } : s
       )
     );
@@ -120,7 +119,6 @@ export default function WritingWorkspace() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      {/* Header */}
       <header className="bg-white border-b p-4 flex flex-wrap gap-4 justify-between items-center shadow-sm z-10">
         <div>
           <h1 className="text-xl font-bold text-gray-800">{project?.course_name}</h1>
@@ -157,7 +155,6 @@ export default function WritingWorkspace() {
       </header>
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
         <aside className="w-64 bg-white border-r overflow-y-auto hidden md:block">
           <div className="p-6">
             <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Sections</h2>
@@ -187,7 +184,6 @@ export default function WritingWorkspace() {
           </div>
         </aside>
 
-        {/* Main Writing Area */}
         <main className="flex-1 p-4 md:p-8 overflow-y-auto">
           {activeSection ? (
             <div className="max-w-4xl mx-auto">
@@ -204,14 +200,13 @@ export default function WritingWorkspace() {
                 </button>
               </div>
 
-              {/* AI Guidance Box */}
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 text-gray-700 p-6 rounded-xl mb-6 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
                   <span className="text-2xl">🤖</span>
                   <div>
-                    <h3 className="font-bold text-blue-900">AI Writing Assistant</h3>
+                    <h3 className="font-bold text-blue-900">Academic AI</h3>
                     <p className="text-xs text-blue-700">
-                      Ask a question and get a professional academic answer for this section.
+                      Ask a question and get a professional academic answer with recent citations for this section.
                     </p>
                   </div>
                 </div>
@@ -219,7 +214,7 @@ export default function WritingWorkspace() {
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    placeholder="Ask for guidance (e.g., 'What is Computer?')"
+                    placeholder="Ask Academic AI (e.g., 'What is Computer?')"
                     className="flex-1 p-3 border border-blue-200 rounded-lg text-black shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     value={aiMessage}
                     onChange={(e) => setAiMessage(e.target.value)}
@@ -230,7 +225,7 @@ export default function WritingWorkspace() {
                     disabled={aiLoading}
                     className="bg-indigo-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 disabled:bg-gray-400 shadow-sm transition"
                   >
-                    {aiLoading ? 'Thinking...' : 'Ask AI'}
+                    {aiLoading ? 'Thinking...' : 'Academic AI'}
                   </button>
                 </div>
 
@@ -253,7 +248,7 @@ export default function WritingWorkspace() {
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 className="w-full h-[500px] p-6 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 resize-none shadow-sm text-lg leading-relaxed"
-                placeholder="Start writing here... (Remember to cite sources in APA format)"
+                placeholder="Start writing here..."
               />
             </div>
           ) : (
