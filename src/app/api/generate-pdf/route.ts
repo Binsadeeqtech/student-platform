@@ -4,6 +4,26 @@ import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
+function cleanMarkdown(text: string): string {
+  return text
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/`(.*?)`/g, '$1')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .trim();
+}
+
+function isHeadingLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed) return false;
+  if (/^(CHAPTER\s+[A-Z]+|CHAPTER\s+\d+)/i.test(trimmed)) return true;
+  if (/^\d+(\.\d+)*\s+[A-Z]/.test(trimmed)) return true;
+  if (/^(INTRODUCTION|LITERATURE REVIEW|RESEARCH METHODOLOGY|DATA PRESENTATION AND ANALYSIS|SUMMARY, CONCLUSION AND RECOMMENDATIONS|REFERENCES|APPENDIX|CONCLUSION|RECOMMENDATIONS|ABSTRACT)$/i.test(trimmed)) return true;
+  if (/^#{1,6}\s+/.test(line.trim())) return true;
+  return false;
+}
+
 export async function POST(req: Request) {
   try {
     const cookieStore = await cookies();
@@ -123,7 +143,11 @@ export async function POST(req: Request) {
 
       if (section.student_content) {
         const paras = section.student_content.split(/\n+/).filter((p: string) => p.trim() !== '');
-        paras.forEach((p: string) => addText(p.trim(), false));
+        paras.forEach((p: string) => {
+          const cleaned = cleanMarkdown(p).trim();
+          if (!cleaned) return;
+          addText(cleaned, isHeadingLine(p));
+        });
       }
     });
 

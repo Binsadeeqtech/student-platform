@@ -229,12 +229,21 @@ export default function WritingWorkspace() {
                   </button>
                 </div>
 
-                {aiReply && (
+                                {aiReply && (
                   <div className="mt-4 p-4 bg-white border border-blue-100 rounded-lg shadow-sm text-gray-800 whitespace-pre-wrap text-sm leading-relaxed">
-                    {aiReply}
+                    {aiReply
+                      .replace(/^#{1,6}\s*/gm, '')
+                      .replace(/\*\*(.*?)\*\*/g, '$1')
+                      .replace(/\*(.*?)\*/g, '$1')}
                     <div className="mt-3 flex justify-end">
                       <button
-                        onClick={() => setContent((prev) => (prev ? `${prev}\n\n${aiReply}` : aiReply))}
+                        onClick={() => {
+                          const cleaned = aiReply
+                            .replace(/^#{1,6}\s*/gm, '')
+                            .replace(/\*\*(.*?)\*\*/g, '$1')
+                            .replace(/\*(.*?)\*/g, '$1');
+                          setContent((prev) => (prev ? `${prev}\n\n${cleaned}` : cleaned));
+                        }}
                         className="text-xs bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700"
                       >
                         Copy to Writing Box
@@ -242,7 +251,6 @@ export default function WritingWorkspace() {
                     </div>
                   </div>
                 )}
-              </div>
 
               <textarea
                 value={content}

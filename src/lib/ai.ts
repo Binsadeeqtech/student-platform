@@ -37,13 +37,14 @@ TARGET FOR THIS SECTION: ~${targetWords} words.
 
 RULES:
 1. Write a complete, professional academic answer suitable for the "${sectionTitle}" section.
-2. Include proper **APA 7th edition citations** (Author, Year) throughout the text.
-3. Use only recent references from **2023 to date (2023, 2024, 2025, 2026)** wherever possible. Avoid old sources unless necessary for a foundational theory.
+2. Include proper APA 7th edition citations (Author, Year) throughout the text.
+3. Use only recent references from 2023 to date (2023, 2024, 2025, 2026) wherever possible. Avoid old sources unless necessary for a foundational theory.
 4. At the end of the response, include a short "References" list in APA 7th format using recent sources (2023–2026). Do not invent fake DOIs.
 5. Match the target word count as closely as possible (~${targetWords} words).
 6. Use clear academic English suitable for Nigerian tertiary institutions.
 7. Do not repeat content already written by the student.
 8. Write in well-structured paragraphs, not bullet points.
+9. Do NOT use Markdown symbols like ###, **, *, or bullets. Write plain academic paragraphs only.
 `;
 
   const response = await fetch('https://api.openai.com/v1/chat/completions', {

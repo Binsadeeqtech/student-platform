@@ -4,6 +4,28 @@ import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
 import * as docx from 'docx';
 
+function cleanMarkdown(text: string): string {
+  return text
+    .replace(/^#{1,6}\s*/gm, '')
+    .replace(/\*\*(.*?)\*\*/g, '$1')
+    .replace(/\*(.*?)\*/g, '$1')
+    .replace(/`(.*?)`/g, '$1')
+    .replace(/^\s*[-*+]\s+/gm, '')
+    .trim();
+}
+
+function isHeadingLine(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed) return false;
+  // Matches lines like "1.1 Background", "CHAPTER ONE: INTRODUCTION", "Introduction", "References"
+  if (/^(CHAPTER\s+[A-Z]+|CHAPTER\s+\d+)/i.test(trimmed)) return true;
+  if (/^\d+(\.\d+)*\s+[A-Z]/.test(trimmed)) return true;
+  if (/^(INTRODUCTION|LITERATURE REVIEW|RESEARCH METHODOLOGY|DATA PRESENTATION AND ANALYSIS|SUMMARY, CONCLUSION AND RECOMMENDATIONS|REFERENCES|APPENDIX|CONCLUSION|RECOMMENDATIONS|ABSTRACT)$/i.test(trimmed)) return true;
+  // Original markdown heading was present
+  if (/^#{1,6}\s+/.test(line.trim())) return true;
+  return false;
+}
+
 export async function POST(req: Request) {
   try {
     const cookieStore = await cookies();
@@ -90,20 +112,25 @@ export async function POST(req: Request) {
       }
 
       if (section.student_content) {
-        const paragraphs = section.student_content.split(/\n+/).filter((p: string) => p.trim() !== '');
-        paragraphs.forEach((para: string) => {
+        const rawLines = section.student_content.split(/\n+/).filter((p: string) => p.trim() !== '');
+        rawLines.forEach((line: string) => {
+          const cleaned = cleanMarkdown(line).trim();
+          if (!cleaned) return;
+
+          const heading = isHeadingLine(line);
           bodyChildren.push(
             new docx.Paragraph({
               children: [
                 new docx.TextRun({
-                  text: para.trim(),
+                  text: cleaned,
+                  bold: heading,
                   font: 'Times New Roman',
                   size: 24,
                 }),
               ],
               alignment: docx.AlignmentType.JUSTIFIED,
               spacing: { after: 200, line: 360 },
-              indent: { firstLine: 720 },
+              indent: heading ? undefined : { firstLine: 720 },
             })
           );
         });
