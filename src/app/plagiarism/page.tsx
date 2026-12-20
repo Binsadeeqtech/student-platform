@@ -284,6 +284,25 @@ export default function PlagiarismChecker() {
             </div>
           </div>
         )}
+
+        <div className="mt-10 text-center text-sm text-gray-500">
+          Need help?{' '}
+          <a
+            href="https://wa.me/2347067143102"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-green-600 hover:underline font-medium"
+          >
+            WhatsApp: +234 706 714 3102
+          </a>{' '}
+          •{' '}
+          <a
+            href="mailto:binsadeeqb@gmail.com"
+            className="text-blue-600 hover:underline font-medium"
+          >
+            binsadeeqb@gmail.com
+          </a>
+        </div>
       </div>
     </div>
   );

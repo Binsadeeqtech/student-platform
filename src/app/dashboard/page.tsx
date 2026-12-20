@@ -10,7 +10,6 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch projects
     fetch('/api/projects/list')
       .then(res => res.json())
       .then(data => {
@@ -18,7 +17,6 @@ export default function Dashboard() {
         setLoading(false);
       });
 
-    // Fetch user credits
     fetch('/api/user')
       .then(res => res.json())
       .then(data => {
@@ -35,7 +33,6 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gray-100 p-8">
       <div className="max-w-6xl mx-auto">
         
-        {/* Header */}
         <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
           <div>
             <h1 className="text-3xl font-extrabold text-gray-900">My Workspace</h1>
@@ -73,7 +70,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Project List */}
         {loading ? (
           <div className="text-center text-gray-500 py-10">Loading projects...</div>
         ) : projects.length === 0 ? (
@@ -117,6 +113,30 @@ export default function Dashboard() {
             ))}
           </div>
         )}
+
+        {/* Support Contact */}
+        <div className="mt-12 bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center">
+          <h3 className="font-bold text-gray-800 mb-2">Need Help or Have an Enquiry?</h3>
+          <p className="text-sm text-gray-500 mb-4">
+            Contact our support team on WhatsApp or email.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <a
+              href="https://wa.me/2347067143102"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-green-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-green-600 transition"
+            >
+              💬 WhatsApp: +234 706 714 3102
+            </a>
+            <a
+              href="mailto:binsadeeqb@gmail.com"
+              className="bg-blue-600 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-blue-700 transition"
+            >
+              ✉️ Email Support
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   );

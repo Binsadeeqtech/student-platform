@@ -45,7 +45,6 @@ export default function Pricing() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-        {/* Plan 1: 1 Credit */}
         <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col justify-between">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Starter</h2>
@@ -66,7 +65,6 @@ export default function Pricing() {
           </button>
         </div>
 
-        {/* Plan 2: 5 Credits */}
         <div className="bg-white p-8 rounded-2xl shadow-lg border-2 border-blue-600 flex flex-col justify-between relative">
           <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full">
             MOST POPULAR
@@ -91,7 +89,6 @@ export default function Pricing() {
           </button>
         </div>
 
-        {/* Plan 3: 10 Credits */}
         <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-200 flex flex-col justify-between">
           <div>
             <h2 className="text-xl font-bold text-gray-900">Semester Pack</h2>
@@ -112,6 +109,29 @@ export default function Pricing() {
           >
             {loading ? 'Processing...' : 'Buy 10 Credits — ₦3,000'}
           </button>
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto mt-8 bg-white p-6 rounded-xl shadow-sm border border-gray-100 text-center">
+        <h3 className="font-bold text-gray-800 mb-2">Need Help Buying Credits?</h3>
+        <p className="text-sm text-gray-500 mb-4">
+          Contact support on WhatsApp or email for payment help.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <a
+            href="https://wa.me/2347067143102"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="bg-green-500 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-600 transition text-sm"
+          >
+            💬 WhatsApp: +234 706 714 3102
+          </a>
+          <a
+            href="mailto:binsadeeqb@gmail.com"
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition text-sm"
+          >
+            ✉️ binsadeeqb@gmail.com
+          </a>
         </div>
       </div>
 
