@@ -229,7 +229,7 @@ export default function WritingWorkspace() {
                   </button>
                 </div>
 
-                                {aiReply && (
+                {aiReply && (
                   <div className="mt-4 p-4 bg-white border border-blue-100 rounded-lg shadow-sm text-gray-800 whitespace-pre-wrap text-sm leading-relaxed">
                     {aiReply
                       .replace(/^#{1,6}\s*/gm, '')
@@ -251,6 +251,7 @@ export default function WritingWorkspace() {
                     </div>
                   </div>
                 )}
+              </div>
 
               <textarea
                 value={content}
