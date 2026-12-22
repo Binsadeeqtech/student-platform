@@ -17,13 +17,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, note: 'Already processed' });
     }
 
-    // 2. Verify with Katpay
+    // 2. Verify with Katpay (requires Authorization + api-key headers)
     const verifyRes = await fetch(
       `https://api.katpay.co/v1/transfer-payments/verify/${merchantReference}`,
       {
         method: 'GET',
         headers: {
           Authorization: `Bearer ${process.env.KATPAY_SECRET_KEY}`,
+          'api-key': process.env.KATPAY_PUBLIC_KEY || '',
           'Content-Type': 'application/json',
         },
       }
@@ -31,14 +32,22 @@ export async function POST(req: Request) {
 
     const verifyData = await verifyRes.json();
     if (!verifyRes.ok) {
-      return NextResponse.json({ error: verifyData?.message || 'Verification failed' }, { status: 500 });
+      console.error('Katpay verify error:', verifyData);
+      return NextResponse.json(
+        { error: verifyData?.message || 'Verification failed' },
+        { status: 500 }
+      );
     }
 
     const payment = verifyData.data || verifyData;
     const status = payment.status;
 
     if (status !== 'completed') {
-      return NextResponse.json({ success: false, status, message: 'Payment not completed yet' });
+      return NextResponse.json({
+        success: false,
+        status,
+        message: 'Payment not completed yet',
+      });
     }
 
     // 3. Update transaction and add credits

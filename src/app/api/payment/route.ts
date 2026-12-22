@@ -17,7 +17,6 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Credits and amount required' }, { status: 400 });
     }
 
-    // Get user info
     const userRes = await pool.query(
       'SELECT email, institution, registration_number FROM users WHERE id = $1',
       [decoded.userId]
@@ -29,19 +28,18 @@ export async function POST(req: Request) {
 
     const merchantReference = `CREDIT_${decoded.userId}_${creditsToAdd}_${Date.now()}`;
 
-    // Save pending transaction
     await pool.query(
       `INSERT INTO payment_transactions (user_id, merchant_reference, credits_to_add, amount, status)
        VALUES ($1, $2, $3, $4, 'pending')`,
       [decoded.userId, merchantReference, creditsToAdd, amount]
     );
 
-    // Call Katpay
     const res = await fetch('https://api.katpay.co/v1/transfer-payments', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${process.env.KATPAY_SECRET_KEY}`,
+        'api-key': process.env.KATPAY_PUBLIC_KEY || '',
       },
       body: JSON.stringify({
         amount,
