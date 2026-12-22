@@ -100,25 +100,25 @@ export default function PlagiarismChecker() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-10 px-4">
+    <div className="min-h-screen bg-gray-50 py-6 px-3 md:py-10 md:px-4">
       <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 md:mb-8">
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-900">Plagiarism Checker</h1>
-            <p className="text-gray-500 mt-1">
+            <h1 className="text-2xl md:text-3xl font-extrabold text-gray-900">Plagiarism Checker</h1>
+            <p className="text-sm text-gray-500 mt-1">
               1 credit (₦300) per 1,000 words • Credits remaining: {credits ?? '...'}
             </p>
           </div>
           <button
             onClick={() => router.push('/dashboard')}
-            className="text-blue-600 hover:underline font-medium"
+            className="text-blue-600 hover:underline font-medium text-sm self-start sm:self-auto"
           >
             ← Back to Dashboard
           </button>
         </div>
 
         {error && (
-          <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border border-red-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div className="bg-red-50 text-red-700 p-3 md:p-4 rounded-lg mb-4 md:mb-6 border border-red-100 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm">
             <span>{error}</span>
             {error.includes('purchase') && (
               <a
@@ -131,28 +131,28 @@ export default function PlagiarismChecker() {
           </div>
         )}
 
-        <form onSubmit={handleCheck} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
-          <h2 className="text-lg font-bold text-gray-800 mb-4">Upload File or Paste Text</h2>
+        <form onSubmit={handleCheck} className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 mb-6 md:mb-8">
+          <h2 className="text-base md:text-lg font-bold text-gray-800 mb-3 md:mb-4">Upload File or Paste Text</h2>
 
           <div className="mb-4">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold text-gray-700 mb-1 md:mb-2">
               Upload File (.docx, .pdf, .txt)
             </label>
             <input
               type="file"
               accept=".docx,.pdf,.txt"
               onChange={(e) => setFile(e.target.files?.[0] || null)}
-              className="w-full p-3 border border-gray-300 rounded-lg text-black"
+              className="w-full p-2.5 md:p-3 border border-gray-300 rounded-lg text-black text-sm"
             />
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block text-sm font-semibold text-gray-700 mb-1 md:mb-2">
               Or Paste Text
             </label>
             <textarea
               rows={6}
-              className="w-full p-3 border border-gray-300 rounded-lg text-black resize-none"
+              className="w-full p-2.5 md:p-3 border border-gray-300 rounded-lg text-black resize-none text-sm"
               placeholder="Paste your text here..."
               value={pastedText}
               onChange={(e) => setPastedText(e.target.value)}
@@ -162,25 +162,25 @@ export default function PlagiarismChecker() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400"
+            className="w-full bg-blue-600 text-white py-2.5 md:py-3 rounded-lg font-bold hover:bg-blue-700 disabled:bg-gray-400 text-sm md:text-base"
           >
             {loading ? 'Checking Plagiarism...' : '🔍 Check Plagiarism'}
           </button>
         </form>
 
         {result && (
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">Results</h2>
+          <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100 mb-6 md:mb-8">
+            <h2 className="text-base md:text-lg font-bold text-gray-800 mb-3 md:mb-4">Results</h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm text-gray-500">Word Count</p>
-                <p className="text-2xl font-bold text-gray-900">{result.wordCount}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 mb-4 md:mb-6">
+              <div className="bg-gray-50 p-3 md:p-4 rounded-lg">
+                <p className="text-xs md:text-sm text-gray-500">Word Count</p>
+                <p className="text-xl md:text-2xl font-bold text-gray-900">{result.wordCount}</p>
               </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm text-gray-500">Similarity Score</p>
+              <div className="bg-gray-50 p-3 md:p-4 rounded-lg">
+                <p className="text-xs md:text-sm text-gray-500">Similarity Score</p>
                 <p
-                  className={`text-2xl font-bold ${
+                  className={`text-xl md:text-2xl font-bold ${
                     result.similarityScore > 30
                       ? 'text-red-600'
                       : result.similarityScore > 15
@@ -191,18 +191,18 @@ export default function PlagiarismChecker() {
                   {result.similarityScore}%
                 </p>
               </div>
-              <div className="bg-gray-50 p-4 rounded-lg">
-                <p className="text-sm text-gray-500">Credits Used</p>
-                <p className="text-2xl font-bold text-gray-900">{result.creditsUsed}</p>
+              <div className="bg-gray-50 p-3 md:p-4 rounded-lg">
+                <p className="text-xs md:text-sm text-gray-500">Credits Used</p>
+                <p className="text-xl md:text-2xl font-bold text-gray-900">{result.creditsUsed}</p>
               </div>
             </div>
 
             {result.matches && result.matches.length > 0 && (
-              <div className="mb-6">
-                <h3 className="font-bold text-gray-800 mb-2">
+              <div className="mb-4 md:mb-6">
+                <h3 className="font-bold text-gray-800 mb-2 text-sm md:text-base">
                   Flagged Passages ({result.matches.length})
                 </h3>
-                <div className="space-y-3 max-h-96 overflow-y-auto">
+                <div className="space-y-2 md:space-y-3 max-h-80 overflow-y-auto">
                   {result.matches.map((m: any, i: number) => {
                     let parsed: any = m;
                     if (typeof m === 'string') {
@@ -235,12 +235,12 @@ export default function PlagiarismChecker() {
                     return (
                       <div
                         key={i}
-                        className="bg-red-50 border border-red-100 p-4 rounded-lg text-sm text-gray-700"
+                        className="bg-red-50 border border-red-100 p-3 md:p-4 rounded-lg text-xs md:text-sm text-gray-700"
                       >
                         <p className="font-medium text-gray-800 mb-2 whitespace-pre-wrap">
                           {matchedText}
                         </p>
-                        <div className="flex flex-wrap gap-3 text-xs text-gray-500 items-center">
+                        <div className="flex flex-wrap gap-2 md:gap-3 text-xs text-gray-500 items-center">
                           {similarity && (
                             <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded font-semibold">
                               Similarity: {similarity}%
@@ -251,7 +251,7 @@ export default function PlagiarismChecker() {
                               href={source}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-blue-600 hover:underline truncate max-w-md"
+                              className="text-blue-600 hover:underline truncate max-w-full"
                             >
                               {source}
                             </a>
@@ -267,7 +267,7 @@ export default function PlagiarismChecker() {
             <button
               onClick={handleCorrect}
               disabled={correcting}
-              className="w-full bg-indigo-600 text-white py-3 rounded-lg font-bold hover:bg-indigo-700 disabled:bg-gray-400"
+              className="w-full bg-indigo-600 text-white py-2.5 md:py-3 rounded-lg font-bold hover:bg-indigo-700 disabled:bg-gray-400 text-sm md:text-base"
             >
               {correcting ? 'Correcting...' : '✍️ Correct the Plagiarism'}
             </button>
@@ -275,32 +275,32 @@ export default function PlagiarismChecker() {
         )}
 
         {correctedText && (
-          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-            <h2 className="text-lg font-bold text-gray-800 mb-4">Corrected Text</h2>
+          <div className="bg-white p-4 md:p-6 rounded-xl shadow-sm border border-gray-100">
+            <h2 className="text-base md:text-lg font-bold text-gray-800 mb-3 md:mb-4">Corrected Text</h2>
             <textarea
               rows={12}
-              className="w-full p-4 border border-gray-300 rounded-lg text-black text-sm leading-relaxed"
+              className="w-full p-3 md:p-4 border border-gray-300 rounded-lg text-black text-xs md:text-sm leading-relaxed"
               value={correctedText}
               readOnly
             />
-            <div className="mt-4 flex flex-wrap gap-3">
+            <div className="mt-3 md:mt-4 flex flex-col sm:flex-row flex-wrap gap-2 md:gap-3">
               <button
                 onClick={() => navigator.clipboard.writeText(correctedText)}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700"
+                className="bg-green-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-green-700 text-sm"
               >
                 Copy Corrected Text
               </button>
               <button
                 disabled={downloading}
                 onClick={() => handleDownload('docx')}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400"
+                className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400 text-sm"
               >
                 {downloading ? 'Generating...' : '📥 Download DOCX'}
               </button>
               <button
                 disabled={downloading}
                 onClick={() => handleDownload('pdf')}
-                className="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 disabled:bg-gray-400"
+                className="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 disabled:bg-gray-400 text-sm"
               >
                 {downloading ? 'Generating...' : '📥 Download PDF'}
               </button>
@@ -308,7 +308,7 @@ export default function PlagiarismChecker() {
           </div>
         )}
 
-        <div className="mt-10 text-center text-sm text-gray-500">
+        <div className="mt-8 md:mt-10 text-center text-xs md:text-sm text-gray-500">
           Need help?{' '}
           <a
             href="https://wa.me/2347067143102"

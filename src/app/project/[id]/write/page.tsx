@@ -15,6 +15,7 @@ export default function WritingWorkspace() {
   const [saving, setSaving] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [showSidebar, setShowSidebar] = useState(false);
 
   const [aiMessage, setAiMessage] = useState('');
   const [aiReply, setAiReply] = useState('');
@@ -38,6 +39,7 @@ export default function WritingWorkspace() {
     setActiveSection(section);
     setContent(section.student_content || '');
     setAiReply('');
+    setShowSidebar(false);
   };
 
   const handleSave = async () => {
@@ -119,58 +121,75 @@ export default function WritingWorkspace() {
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      <header className="bg-white border-b p-4 flex flex-wrap gap-4 justify-between items-center shadow-sm z-10">
-        <div>
-          <h1 className="text-xl font-bold text-gray-800">{project?.course_name}</h1>
-          <p className="text-sm text-gray-500">Topic: {project?.question_text}</p>
+      <header className="bg-white border-b p-3 md:p-4 flex flex-wrap gap-2 justify-between items-center shadow-sm z-10">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-base md:text-xl font-bold text-gray-800 truncate">{project?.course_name}</h1>
+          <p className="text-xs md:text-sm text-gray-500 truncate">Topic: {project?.question_text}</p>
         </div>
-        <div className="flex flex-wrap gap-3 items-center">
+        <div className="flex flex-wrap gap-2 items-center">
+          <button
+            onClick={() => setShowSidebar(!showSidebar)}
+            className="md:hidden bg-gray-100 text-gray-700 px-3 py-2 rounded-lg text-xs font-semibold border border-gray-200"
+          >
+            ☰ Sections
+          </button>
           <button
             onClick={() => handleDownload('pdf')}
             disabled={downloadingPdf}
-            className="bg-red-50 text-red-600 border border-red-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-red-100 disabled:bg-gray-100 transition"
+            className="bg-red-50 text-red-600 border border-red-200 px-3 py-2 rounded-lg text-xs md:text-sm font-semibold hover:bg-red-100 disabled:bg-gray-100 transition"
           >
             {downloadingPdf ? '...' : '📄 PDF'}
           </button>
           <button
             onClick={() => handleDownload('docx')}
             disabled={downloading}
-            className="bg-green-50 text-green-700 border border-green-200 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-green-100 disabled:bg-gray-100 transition"
+            className="bg-green-50 text-green-700 border border-green-200 px-3 py-2 rounded-lg text-xs md:text-sm font-semibold hover:bg-green-100 disabled:bg-gray-100 transition"
           >
             {downloading ? '...' : '📝 DOCX'}
           </button>
           <button
             onClick={() => router.push('/dashboard')}
-            className="text-sm text-gray-500 hover:text-gray-800 font-medium ml-2"
+            className="text-xs md:text-sm text-gray-500 hover:text-gray-800 font-medium"
           >
             ← Dashboard
           </button>
           <button
             onClick={handleLogout}
-            className="text-sm text-red-500 hover:text-red-700 font-medium ml-2 border-l pl-4 border-gray-300"
+            className="text-xs md:text-sm text-red-500 hover:text-red-700 font-medium border-l pl-2 md:pl-4 border-gray-300"
           >
             Sign Out
           </button>
         </div>
       </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        <aside className="w-64 bg-white border-r overflow-y-auto hidden md:block">
-          <div className="p-6">
-            <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-4">Sections</h2>
+      <div className="flex flex-1 overflow-hidden relative">
+        {showSidebar && (
+          <div className="fixed inset-0 bg-black/40 z-20 md:hidden" onClick={() => setShowSidebar(false)} />
+        )}
+
+        <aside
+          className={`bg-white border-r overflow-y-auto w-64 flex-shrink-0 fixed md:static inset-y-0 left-0 z-30 transform transition-transform md:transform-none ${
+            showSidebar ? 'translate-x-0' : '-translate-x-full md:translate-x-0'
+          }`}
+        >
+          <div className="p-4 md:p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xs font-bold text-gray-400 uppercase tracking-wider">Sections</h2>
+              <button onClick={() => setShowSidebar(false)} className="md:hidden text-gray-500 text-lg">✕</button>
+            </div>
             <ul className="space-y-1">
               {sections.map((section) => (
                 <li key={section.id}>
                   <button
                     onClick={() => handleSectionClick(section)}
-                    className={`w-full text-left px-4 py-3 rounded-lg text-sm transition-colors ${
+                    className={`w-full text-left px-3 md:px-4 py-2.5 md:py-3 rounded-lg text-xs md:text-sm transition-colors ${
                       activeSection?.id === section.id
                         ? 'bg-blue-50 text-blue-700 font-bold border-l-4 border-blue-600'
                         : 'text-gray-600 hover:bg-gray-50'
                     }`}
                   >
                     <div className="flex justify-between items-center">
-                      <span>
+                      <span className="truncate">
                         {section.section_key
                           .replace(/_/g, ' ')
                           .replace(/\b\w/g, (c: string) => c.toUpperCase())}
@@ -184,38 +203,38 @@ export default function WritingWorkspace() {
           </div>
         </aside>
 
-        <main className="flex-1 p-4 md:p-8 overflow-y-auto">
+        <main className="flex-1 p-3 md:p-8 overflow-y-auto w-full min-w-0">
           {activeSection ? (
             <div className="max-w-4xl mx-auto">
-              <div className="flex justify-between items-end mb-6">
-                <h2 className="text-3xl font-bold text-gray-800 capitalize">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-3 mb-4 md:mb-6">
+                <h2 className="text-xl md:text-3xl font-bold text-gray-800 capitalize break-words">
                   {activeSection.section_key.replace(/_/g, ' ')}
                 </h2>
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 shadow-sm transition font-medium"
+                  className="bg-blue-600 text-white px-4 md:px-6 py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-400 shadow-sm transition font-medium text-sm"
                 >
                   {saving ? 'Saving...' : 'Save Section'}
                 </button>
               </div>
 
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 text-gray-700 p-6 rounded-xl mb-6 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <span className="text-2xl">🤖</span>
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 text-gray-700 p-4 md:p-6 rounded-xl mb-4 md:mb-6 shadow-sm">
+                <div className="flex items-center gap-2 mb-3 md:mb-4">
+                  <span className="text-xl md:text-2xl">🤖</span>
                   <div>
-                    <h3 className="font-bold text-blue-900">Academic AI</h3>
+                    <h3 className="font-bold text-blue-900 text-sm md:text-base">Academic AI</h3>
                     <p className="text-xs text-blue-700">
-                      Ask a question and get a professional academic answer with recent citations for this section.
+                      Ask a question and get a professional academic answer with recent citations.
                     </p>
                   </div>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     placeholder="Ask Academic AI (e.g., 'What is Computer?')"
-                    className="flex-1 p-3 border border-blue-200 rounded-lg text-black shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="flex-1 p-2.5 md:p-3 border border-blue-200 rounded-lg text-black text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     value={aiMessage}
                     onChange={(e) => setAiMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleAskAI()}
@@ -223,14 +242,14 @@ export default function WritingWorkspace() {
                   <button
                     onClick={handleAskAI}
                     disabled={aiLoading}
-                    className="bg-indigo-600 text-white px-6 py-2 rounded-lg text-sm font-bold hover:bg-indigo-700 disabled:bg-gray-400 shadow-sm transition"
+                    className="bg-indigo-600 text-white px-4 md:px-6 py-2.5 rounded-lg text-sm font-bold hover:bg-indigo-700 disabled:bg-gray-400 shadow-sm transition"
                   >
                     {aiLoading ? 'Thinking...' : 'Academic AI'}
                   </button>
                 </div>
 
                 {aiReply && (
-                  <div className="mt-4 p-4 bg-white border border-blue-100 rounded-lg shadow-sm text-gray-800 whitespace-pre-wrap text-sm leading-relaxed">
+                  <div className="mt-3 md:mt-4 p-3 md:p-4 bg-white border border-blue-100 rounded-lg shadow-sm text-gray-800 whitespace-pre-wrap text-xs md:text-sm leading-relaxed max-h-80 overflow-y-auto">
                     {aiReply
                       .replace(/^#{1,6}\s*/gm, '')
                       .replace(/\*\*(.*?)\*\*/g, '$1')
@@ -256,7 +275,7 @@ export default function WritingWorkspace() {
               <textarea
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
-                className="w-full h-[500px] p-6 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 resize-none shadow-sm text-lg leading-relaxed"
+                className="w-full h-80 md:h-[500px] p-4 md:p-6 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-800 resize-none shadow-sm text-sm md:text-lg leading-relaxed"
                 placeholder="Start writing here..."
               />
             </div>
