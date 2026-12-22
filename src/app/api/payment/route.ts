@@ -47,11 +47,11 @@ export async function POST(req: Request) {
         amount,
         customer_name: user.email.split('@')[0],
         customer_email: user.email,
-        callback_url: 'https://student-platform-kappa-ten.vercel.app/api/payment/webhook',
+        callback_url: 'https://eduassist.com.ng/api/payment/webhook',
         merchant_reference: merchantReference,
         description: `Buy ${creditsToAdd} credits`,
         metadata: { userId: decoded.userId, creditsToAdd },
-        success_url: 'https://student-platform-kappa-ten.vercel.app/payment/success',
+        success_url: 'https://eduassist.com.ng/payment/success',
       }),
     });
 
