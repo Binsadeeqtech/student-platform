@@ -51,7 +51,7 @@ export async function POST(req: Request) {
         merchant_reference: merchantReference,
         description: `Buy ${creditsToAdd} credits`,
         metadata: { userId: decoded.userId, creditsToAdd },
-        success_url: 'https://eduassist.com.ng/payment/success',
+        success_url: `https://eduassist.com.ng/payment/success?merchant_reference=${merchantReference}`,
       }),
     });
 
