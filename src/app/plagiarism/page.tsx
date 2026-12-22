@@ -118,8 +118,16 @@ export default function PlagiarismChecker() {
         </div>
 
         {error && (
-          <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border border-red-100">
-            {error}
+          <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-6 border border-red-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <span>{error}</span>
+            {error.includes('purchase') && (
+              <a
+                href="/pricing"
+                className="bg-yellow-500 text-white px-4 py-2 rounded-lg font-bold text-sm whitespace-nowrap hover:bg-yellow-600"
+              >
+                Buy Credits
+              </a>
+            )}
           </div>
         )}
 
@@ -171,7 +179,15 @@ export default function PlagiarismChecker() {
               </div>
               <div className="bg-gray-50 p-4 rounded-lg">
                 <p className="text-sm text-gray-500">Similarity Score</p>
-                <p className={`text-2xl font-bold ${result.similarityScore > 30 ? 'text-red-600' : result.similarityScore > 15 ? 'text-yellow-600' : 'text-green-600'}`}>
+                <p
+                  className={`text-2xl font-bold ${
+                    result.similarityScore > 30
+                      ? 'text-red-600'
+                      : result.similarityScore > 15
+                      ? 'text-yellow-600'
+                      : 'text-green-600'
+                  }`}
+                >
                   {result.similarityScore}%
                 </p>
               </div>
@@ -183,7 +199,9 @@ export default function PlagiarismChecker() {
 
             {result.matches && result.matches.length > 0 && (
               <div className="mb-6">
-                <h3 className="font-bold text-gray-800 mb-2">Flagged Passages ({result.matches.length})</h3>
+                <h3 className="font-bold text-gray-800 mb-2">
+                  Flagged Passages ({result.matches.length})
+                </h3>
                 <div className="space-y-3 max-h-96 overflow-y-auto">
                   {result.matches.map((m: any, i: number) => {
                     let parsed: any = m;
@@ -215,8 +233,13 @@ export default function PlagiarismChecker() {
                       '';
 
                     return (
-                      <div key={i} className="bg-red-50 border border-red-100 p-4 rounded-lg text-sm text-gray-700">
-                        <p className="font-medium text-gray-800 mb-2 whitespace-pre-wrap">{matchedText}</p>
+                      <div
+                        key={i}
+                        className="bg-red-50 border border-red-100 p-4 rounded-lg text-sm text-gray-700"
+                      >
+                        <p className="font-medium text-gray-800 mb-2 whitespace-pre-wrap">
+                          {matchedText}
+                        </p>
                         <div className="flex flex-wrap gap-3 text-xs text-gray-500 items-center">
                           {similarity && (
                             <span className="bg-red-100 text-red-700 px-2 py-0.5 rounded font-semibold">

@@ -3,28 +3,24 @@ import pool from '@/lib/db';
 import { cookies } from 'next/headers';
 import { verifyToken } from '@/lib/auth';
 
-// Required by pdf-parse v2 for serverless environments (Vercel)
 import 'pdf-parse/worker';
 
-export const maxDuration = 120; // 2 minutes max
+export const maxDuration = 120;
 
 async function extractTextFromFile(file: File): Promise<string> {
   const buffer = Buffer.from(await file.arrayBuffer());
   const name = file.name.toLowerCase();
 
-  // 1. Plain text — always safe, no native modules
   if (name.endsWith('.txt')) {
     return buffer.toString('utf-8');
   }
 
-  // 2. DOCX — uses mammoth (pure JS, works on Vercel)
   if (name.endsWith('.docx')) {
     const mammoth = (await import('mammoth')).default;
     const result = await mammoth.extractRawText({ buffer });
     return result.value;
   }
 
-  // 3. PDF — lazy-loaded so it only runs when a PDF is uploaded
   if (name.endsWith('.pdf')) {
     try {
       const { PDFParse } = await import('pdf-parse');
@@ -34,7 +30,6 @@ async function extractTextFromFile(file: File): Promise<string> {
       return result.text;
     } catch (pdfErr: any) {
       console.error('PDF parse error on server:', pdfErr);
-      // Fallback: crude text extraction so the request doesn't hang/crash
       const raw = buffer.toString('latin1');
       const extracted = raw
         .replace(/[^\x20-\x7E\n\r\t]/g, ' ')
@@ -103,6 +98,25 @@ export async function POST(req: Request) {
       );
     }
 
+    // --- NEW: Require at least one completed payment to use plagiarism checker ---
+    const paidCheck = await pool.query(
+      `SELECT COUNT(*) FROM payment_transactions 
+       WHERE user_id = $1 AND status = 'completed'`,
+      [decoded.userId]
+    );
+    const hasPaid = Number(paidCheck.rows[0].count) > 0;
+
+    if (!hasPaid) {
+      return NextResponse.json(
+        {
+          error:
+            'Plagiarism check requires purchased credits. Please buy credits first to use this feature.',
+        },
+        { status: 403 }
+      );
+    }
+    // ---------------------------------------------------------------------------
+
     const apiKey = process.env.QUETEXT_API_KEY;
     if (!apiKey) {
       return NextResponse.json({ error: 'Plagiarism service not configured' }, { status: 500 });
@@ -152,7 +166,6 @@ export async function POST(req: Request) {
       });
       const progressData = await progressRes.json();
 
-      // Quetext returns: { status: true, data: { progress: 0.75 } }
       const progress = progressData?.data?.progress ?? 0;
 
       if (progress >= 1) {
