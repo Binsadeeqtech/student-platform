@@ -7,20 +7,22 @@ export default function Navbar() {
         <div className="flex justify-between h-20 items-center">
           <div className="flex items-center gap-2">
             <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">
-              A
+              E
             </div>
-            <span className="text-2xl font-extrabold text-gray-900 tracking-tight">AcademiaPro</span>
+            <span className="text-base sm:text-lg md:text-2xl font-extrabold text-gray-900 tracking-tight leading-tight">
+              Education Assistance Platform
+            </span>
           </div>
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden lg:flex items-center space-x-8">
             <a href="#features" className="text-gray-600 hover:text-blue-600 font-medium transition">Features</a>
             <a href="#how-it-works" className="text-gray-600 hover:text-blue-600 font-medium transition">How it Works</a>
             <a href="#ethics" className="text-gray-600 hover:text-blue-600 font-medium transition">Academic Integrity</a>
           </div>
-          <div className="flex items-center space-x-4">
-            <Link href="/login" className="text-gray-700 hover:text-blue-600 font-semibold px-4 py-2 transition">
+          <div className="flex items-center space-x-2 sm:space-x-4">
+            <Link href="/login" className="text-gray-700 hover:text-blue-600 font-semibold px-2 sm:px-4 py-2 transition text-sm sm:text-base">
               Login
             </Link>
-            <Link href="/register" className="bg-blue-600 text-white px-6 py-2.5 rounded-full font-semibold shadow-lg shadow-blue-600/30 hover:bg-blue-700 hover:shadow-blue-600/50 transition transform hover:-translate-y-0.5">
+            <Link href="/register" className="bg-blue-600 text-white px-4 sm:px-6 py-2 sm:py-2.5 rounded-full font-semibold shadow-lg shadow-blue-600/30 hover:bg-blue-700 hover:shadow-blue-600/50 transition transform hover:-translate-y-0.5 text-sm sm:text-base">
               Get Started
             </Link>
           </div>
