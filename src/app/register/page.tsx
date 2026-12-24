@@ -6,10 +6,11 @@ import Link from 'next/link';
 export default function Register() {
   const router = useRouter();
   const [formData, setFormData] = useState({
+    fullName: '',
     email: '',
+    phoneNumber: '',
     password: '',
-    institution: '',
-    registrationNumber: '',
+    confirmPassword: '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -18,6 +19,12 @@ export default function Register() {
     e.preventDefault();
     setLoading(true);
     setError('');
+
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
+      setLoading(false);
+      return;
+    }
 
     const res = await fetch('/api/auth/register', {
       method: 'POST',
@@ -56,6 +63,16 @@ export default function Register() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
+            <label className="block text-sm font-medium text-gray-700">Full Name</label>
+            <input
+              type="text"
+              required
+              className="mt-1 w-full p-2.5 border rounded-md text-black text-sm md:text-base"
+              value={formData.fullName}
+              onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+            />
+          </div>
+          <div>
             <label className="block text-sm font-medium text-gray-700">Email</label>
             <input
               type="email"
@@ -63,6 +80,17 @@ export default function Register() {
               className="mt-1 w-full p-2.5 border rounded-md text-black text-sm md:text-base"
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Phone Number</label>
+            <input
+              type="tel"
+              required
+              placeholder="e.g. 08012345678"
+              className="mt-1 w-full p-2.5 border rounded-md text-black text-sm md:text-base"
+              value={formData.phoneNumber}
+              onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
             />
           </div>
           <div>
@@ -76,21 +104,13 @@ export default function Register() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Institution</label>
+            <label className="block text-sm font-medium text-gray-700">Confirm Password</label>
             <input
-              type="text"
+              type="password"
+              required
               className="mt-1 w-full p-2.5 border rounded-md text-black text-sm md:text-base"
-              value={formData.institution}
-              onChange={(e) => setFormData({ ...formData, institution: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Registration Number</label>
-            <input
-              type="text"
-              className="mt-1 w-full p-2.5 border rounded-md text-black text-sm md:text-base"
-              value={formData.registrationNumber}
-              onChange={(e) => setFormData({ ...formData, registrationNumber: e.target.value })}
+              value={formData.confirmPassword}
+              onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
             />
           </div>
 
